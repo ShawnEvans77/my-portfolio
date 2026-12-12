@@ -207,7 +207,7 @@ export const activities = ["Black & Latino Male Initiative", "Computer Science C
 export const email = "shawnevans328@gmail.com";
 
 export const bio =
-  "I tutor computer science at Brooklyn College, where I earned my bachelor’s degree in 2025. I also build software for the people around me, including a course map that won a prize at Brooklyn Hackday 2026.";
+  "I tutor computer science at Brooklyn College, where I earned my bachelor’s degree. I’m passionate about educating the next generation of engineers and preparing them for the challenges of tomorrow.";
 
 export const education = {
   school: "Brooklyn College",

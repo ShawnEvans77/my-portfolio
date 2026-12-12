@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import "@fontsource/young-serif/latin-400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "./styles/portfolio.css";
 import { activities, bio, courses, education, email, experience, navSections, profileLinks, projects, skills } from "./data";
 import { useActiveSection, useReveal } from "./hooks";
+import { useTheme } from "./theme";
 import { letterPull } from "./letterPull";
 import { Letters } from "./components/Letters";
 import { CourseGraph } from "./components/CourseGraph";
@@ -13,14 +15,24 @@ const sectionIds = navSections.map(s => s.id);
 
 function Nav() {
   const active = useActiveSection(sectionIds);
+  const { theme, toggle } = useTheme();
+  const Icon = theme === "light" ? Moon : Sun;
   return (
     <nav className="nav" aria-label="Main">
       <a href="#top" className="nav-name">Shawn Evans</a>
       <div className="nav-links">
         {navSections.map(s => (
-          <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}>{s.label}</a>
+          <a key={s.id} href={`#${s.id}`} data-section={s.id} aria-current={active === s.id ? "true" : undefined}>{s.label}</a>
         ))}
       </div>
+      <button
+        type="button"
+        className="theme-toggle"
+        onClick={e => toggle(e.currentTarget)}
+        aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      >
+        <Icon key={theme} size={20} strokeWidth={1.8} aria-hidden="true" />
+      </button>
     </nav>
   );
 }
