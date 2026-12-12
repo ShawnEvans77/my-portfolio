@@ -11,7 +11,7 @@ const icons = {
   Resume: () => <FileText size={15} strokeWidth={1.6} aria-hidden="true" />,
 } as const;
 
-const EYEBROW = "cs tutor @ brooklyn college";
+const EYEBROW = "CS Tutor at Brooklyn College";
 
 export function Hero() {
   const [loaded, setLoaded] = useState(false);

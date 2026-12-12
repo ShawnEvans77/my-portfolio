@@ -141,7 +141,7 @@ function Bullets({ bullets }: { bullets: readonly string[] }) {
             onClick={() => setOpen(o => !o)}
           >
             <span className="bullets-toggle-icon" aria-hidden="true" />
-            {open ? "Show less" : `${rest.length} more highlights`}
+            {open ? "Show less" : `${rest.length} more highlight${rest.length === 1 ? "" : "s"}`}
           </button>
         </>
       )}
@@ -196,16 +196,16 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         <Reveal delay={0.2}>
           <div className="card-links">
             {project.liveUrl && (
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="pill-link pill-link--blue">
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="card-link">
                 Website <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
               </a>
             )}
             {project.discordUrl && (
-              <a href={project.discordUrl} target="_blank" rel="noopener noreferrer" className="pill-link pill-link--teal">
+              <a href={project.discordUrl} target="_blank" rel="noopener noreferrer" className="card-link">
                 Add to server <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
               </a>
             )}
-            <a href={project.url} target="_blank" rel="noopener noreferrer" className="pill-link pill-link--gold">
+            <a href={project.url} target="_blank" rel="noopener noreferrer" className="card-link">
               View on GitHub <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
             </a>
           </div>
