@@ -92,7 +92,7 @@ function ProjectArticle({ project }: { project: Project }) {
 export function Projects({ projects }: { projects: readonly Project[] }) {
   return (
     <section id="projects" className="section section--projects">
-      <h2 aria-label="Projects" data-reveal><Letters text="Projects" /></h2>
+      <h2 aria-label="Projects" data-reveal><Letters text="projects" /></h2>
       <ProjectIndex projects={projects} />
       {projects.map(p => <ProjectArticle key={p.slug} project={p} />)}
     </section>

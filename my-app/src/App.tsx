@@ -20,7 +20,7 @@ function Nav() {
       <a href="#top" className="nav-name" aria-label="Shawn Evans, back to top">shawn evans</a>
       <div className="nav-links">
         {navSections.map(s => (
-          <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}>{s.label}</a>
+          <a key={s.id} href={`#${s.id}`} aria-current={active === s.id ? "true" : undefined}>{s.label.toLowerCase()}</a>
         ))}
       </div>
     </nav>
@@ -49,7 +49,7 @@ function Hero() {
 function ExperienceSection() {
   return (
     <section id="experience" className="section">
-      <h2 aria-label="Experience" data-reveal><Letters text="Experience" /></h2>
+      <h2 aria-label="Experience" data-reveal><Letters text="experience" /></h2>
       <Career jobs={experience} />
     </section>
   );
@@ -58,7 +58,7 @@ function ExperienceSection() {
 function EducationSection() {
   return (
     <section id="education" className="section">
-      <h2 aria-label="Education" data-reveal><Letters text="Education" /></h2>
+      <h2 aria-label="Education" data-reveal><Letters text="education" /></h2>
       <Education />
     </section>
   );
@@ -67,7 +67,7 @@ function EducationSection() {
 function SkillsSection() {
   return (
     <section id="skills" className="section">
-      <h2 aria-label="Skills" data-reveal><Letters text="Skills" /></h2>
+      <h2 aria-label="Skills" data-reveal><Letters text="skills" /></h2>
       <dl>
         {skills.map(group => (
           <div key={group.label} className="row" data-reveal>
@@ -100,7 +100,7 @@ function Contact() {
 
   return (
     <footer id="contact" className="contact">
-      <h2 aria-label="Let’s work together" data-reveal {...letterPull}><Letters text="Let’s work together" /></h2>
+      <h2 aria-label="Let’s work together" data-reveal {...letterPull}><Letters text="let’s work together" /></h2>
       <div className="contact-email">
         <a href={`mailto:${email}`}>{email}</a>
         <button type="button" onClick={copy}>
