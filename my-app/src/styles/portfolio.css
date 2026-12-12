@@ -255,7 +255,7 @@ dl > .row { padding-block: 20px; }
 
 /* Experience and education share the course map's threads. */
 
-.career, .edu { --gap: clamp(96px, 10vw, 160px); position: relative; }
+.career, .edu { --gap: clamp(120px, 14vw, 220px); position: relative; }
 .career article, .edu {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -267,7 +267,7 @@ dl > .row { padding-block: 20px; }
 .career article[data-on] .row-period { color: var(--gold); }
 
 .career-threads, .edu-threads { position: absolute; top: 0; width: var(--gap); overflow: visible; pointer-events: none; }
-.career-threads { left: calc((100% - var(--gap)) * 5 / 12); }
+.career-threads { left: calc((100% - var(--gap)) * 5 / 12 + var(--gap) * 0.1); width: calc(var(--gap) * 0.55); }
 .career-threads path, .edu-threads path { fill: none; stroke-linecap: round; }
 .thread { opacity: 0.16; }
 .thread--lit { opacity: 0.8; stroke-width: 1.5; }
@@ -360,7 +360,7 @@ dl > .row { padding-block: 20px; }
   .career, .edu { --gap: 32px; }
   .career { padding-left: 48px; }
   .career article, .edu { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
-  .career-threads { left: 0; }
+  .career-threads { left: 0; width: var(--gap); }
   .edu-list { padding-left: 40px; margin-top: 12px; }
   .edu-threads { left: 0; }
 }
