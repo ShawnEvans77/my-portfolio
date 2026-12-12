@@ -59,29 +59,25 @@ function ProjectArticle({ project }: { project: Project }) {
   return (
     <article id={slug} className="project" aria-labelledby={`${slug}-title`}>
       <header className="project-head">
-        <div>
-          <h3 id={`${slug}-title`} aria-label={title} data-reveal><Letters text={title} /></h3>
-          <p className="project-meta">{tag}, {year}</p>
+        <h3 id={`${slug}-title`} aria-label={title} data-reveal><Letters text={title} /></h3>
+        <p className="project-meta">{tag}, {year}</p>
+      </header>
+
+      <div className="project-main">
+        <Screenshots project={project} />
+        <div data-reveal className="rise">
           {award && (
             <p className="award">
               <Trophy size={22} strokeWidth={2} aria-hidden="true" />
               {award}
             </p>
           )}
-        </div>
-        <div data-reveal className="rise">
           <p className="project-summary">{summary}</p>
           <p className="project-links">
             {liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">Open the site</a>}
             {discordUrl && <a href={discordUrl} target="_blank" rel="noopener noreferrer">Add to a server</a>}
             <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} code on GitHub`}>Code on GitHub</a>
           </p>
-        </div>
-      </header>
-
-      <div className="project-main">
-        <Screenshots project={project} />
-        <div data-reveal className="rise">
           <ul className="bullets">
             {bullets.slice(0, VISIBLE_BULLETS).map(b => <li key={b}>{b}</li>)}
           </ul>
