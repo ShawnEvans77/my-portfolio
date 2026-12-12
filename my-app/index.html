@@ -9,16 +9,6 @@
     <meta property="og:title" content="Shawn Evans" />
     <meta property="og:description" content="Computer science tutor at Brooklyn College who builds software in Python and TypeScript." />
     <meta property="og:type" content="website" />
-    <script>
-      // Set the mode before the first paint so the page never flashes the wrong one.
-      (function () {
-        var saved = null;
-        try { saved = localStorage.getItem("theme"); } catch (e) {}
-        var light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
-        document.documentElement.dataset.theme = light ? "light" : "dark";
-        if (light) document.querySelector('meta[name="theme-color"]').content = "#eeede9";
-      })();
-    </script>
     <title>Shawn Evans</title>
   </head>
   <body>

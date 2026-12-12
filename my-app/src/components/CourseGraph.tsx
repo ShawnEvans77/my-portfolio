@@ -356,12 +356,6 @@ export function CourseGraph() {
     still();
     const ro = new ResizeObserver(() => { layout(); still(); });
     ro.observe(canvas);
-    const themeWatch = new MutationObserver(() => {
-      readColors();
-      if (reduced) still();
-      else if (introStart) draw(last, 0); // repaint now so the mode switch captures the new colors
-    });
-    themeWatch.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting === onScreen) return;
       onScreen = entry.isIntersecting;
@@ -378,7 +372,6 @@ export function CourseGraph() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      themeWatch.disconnect();
       canvas.removeEventListener("pointermove", onPointer);
       canvas.removeEventListener("pointerdown", onPointer);
       canvas.removeEventListener("pointerleave", onLeave);
