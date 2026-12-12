@@ -84,8 +84,8 @@ p, li, dd { text-wrap: pretty; }
 
 .hero { container-type: inline-size; padding-block: clamp(32px, 6vh, 72px) clamp(40px, 6vh, 64px); }
 .hero h1 {
-  /* The name is 6.5em wide, so this fills the column at any width. */
-  font-size: 14.9cqi;
+  /* The name is 6.3em wide, so this fills the column at any width. */
+  font-size: 15.7cqi;
   line-height: 0.95;
   letter-spacing: -0.035em;
   margin-left: -0.04em;
@@ -249,13 +249,51 @@ body:has(.lightbox[open]) { overflow: hidden; }
   padding-block: 32px;
   border-top: 1px solid var(--line);
 }
-.row h3 { font-size: 1.625rem; line-height: 1.2; margin-bottom: 8px; }
 .row-period { color: var(--text-soft); }
-.facts { display: grid; gap: 12px; }
-.facts > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 16px; }
-.facts dt { color: var(--text-soft); }
 dl > .row { padding-block: 20px; }
 .row > dt { font-family: var(--display); font-size: 1.25rem; line-height: 1.4; }
+
+/* Experience and education share the course map's threads. */
+
+.career, .edu { --gap: clamp(96px, 10vw, 160px); position: relative; }
+.career article, .edu {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: var(--gap);
+}
+.career article + article { margin-top: clamp(56px, 9vh, 88px); }
+.career h3, .edu h3 { font-size: clamp(1.625rem, 2.3vw, 2.25rem); line-height: 1.2; margin-bottom: 8px; }
+.career .row-period { transition: color 600ms; }
+.career article[data-on] .row-period { color: var(--gold); }
+
+.career-threads, .edu-threads { position: absolute; top: 0; width: var(--gap); overflow: visible; pointer-events: none; }
+.career-threads { left: calc((100% - var(--gap)) * 5 / 12); }
+.career-threads path, .edu-threads path { fill: none; stroke-linecap: round; }
+.thread { opacity: 0.16; }
+.thread--lit { opacity: 0.8; stroke-width: 1.5; }
+.thread-head { stroke: var(--spark); stroke-width: 2.6; }
+.thread-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 16 320; animation: run 3.4s linear calc(var(--i) * -1.1s) infinite; }
+.stop-dot { fill: var(--ink); stroke: var(--line); stroke-width: 2; transition: fill 400ms, stroke 400ms; }
+.stop[data-on] .stop-dot { fill: var(--gold); stroke: var(--gold); }
+.stop-ring { fill: none; stroke: var(--gold); opacity: 0; }
+.stop[data-on] .stop-ring { animation: ring 1100ms var(--ease); }
+
+.edu-list { position: relative; }
+.edu-threads { left: calc(var(--gap) * -1); height: 100%; }
+.edu-list h4 { font-size: 1.0625rem; font-weight: 400; color: var(--text-soft); margin-bottom: 4px; }
+.edu-list ul + h4 { margin-top: 28px; }
+.edu-list li { width: fit-content; padding-block: 5px; font: 400 clamp(1.25rem, 1.8vw, 1.625rem)/1.3 var(--display); transition: color 250ms, translate 350ms var(--ease), opacity 250ms; }
+.edu-list li:hover { color: var(--thread); translate: 8px 0; }
+.edu-list[data-active] li:not(:hover) { opacity: 0.5; }
+.branch { transition: opacity 250ms; }
+.branch-line { stroke: var(--thread); stroke-width: 1.5; opacity: 0.6; stroke-dasharray: 100; transition: opacity 250ms, stroke-width 250ms; }
+.branch circle { fill: var(--thread); }
+.branch[data-on] .branch-line { opacity: 1; stroke-width: 2.5; }
+.edu-list[data-active] .branch:not([data-on]) { opacity: 0.3; }
+.branch-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 7 193; stroke-dashoffset: 8; }
+.edu-hub { fill: var(--gold); }
+.gpa { margin-top: 24px; color: var(--text-soft); }
+.gpa-value { color: var(--gold); font: 400 clamp(3rem, 5.5vw, 5rem)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-right: 4px; }
 
 /* ── Motion ── */
 
@@ -279,6 +317,19 @@ dl > .row { padding-block: 20px; }
 .letter > span { display: inline-block; transform-origin: 0 100%; }
 [data-reveal]:not([data-in]) .letter > span { visibility: hidden; }
 [data-in] .letter > span { animation: rise-letter 800ms var(--ease) calc(var(--i) * 32ms) backwards; }
+
+@keyframes run { to { stroke-dashoffset: -336; } }
+@keyframes ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(5); } }
+@keyframes grow { from { stroke-dashoffset: 100; } }
+@keyframes travel { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -192; } }
+@keyframes pop { from { opacity: 0; } }
+
+.career .bullets:not([data-in]) li, .edu-list:not([data-in]) > * { opacity: 0; }
+.career .bullets[data-in] li { animation: rise 800ms var(--ease) calc(var(--i) * 110ms + 100ms) backwards; }
+.edu-list[data-in] .branch-line { animation: grow 1100ms var(--ease) calc(var(--i) * 90ms) backwards; }
+.edu-list[data-in] .branch circle { animation: pop 300ms calc(var(--i) * 90ms + 600ms) backwards; }
+.edu-list[data-in] li { animation: rise 700ms var(--ease) calc(var(--i) * 90ms + 450ms) backwards; }
+.edu-list[data-in] .branch-pulse { animation: travel 5s linear calc(var(--i) * 620ms + 1600ms) infinite; }
 
 .hero-row { animation: rise 900ms var(--ease) 450ms backwards; }
 
@@ -306,6 +357,12 @@ dl > .row { padding-block: 20px; }
   .project-main, .row { grid-template-columns: minmax(0, 1fr); }
   .project-main { margin-top: 20px; gap: 32px; }
   .shots { position: static; }
+  .career, .edu { --gap: 32px; }
+  .career { padding-left: 48px; }
+  .career article, .edu { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .career-threads { left: 0; }
+  .edu-list { padding-left: 40px; margin-top: 12px; }
+  .edu-threads { left: 0; }
 }
 
 @media (max-width: 600px) {
@@ -314,12 +371,11 @@ dl > .row { padding-block: 20px; }
   .nav-links { flex: 1; justify-content: space-between; gap: 8px; }
   .graph canvas { height: 460px; }
   .graph figcaption { min-height: 11em; }
-  .hero h1 { font-size: 28.5cqi; line-height: 0.9; white-space: normal; }
+  .hero h1 { font-size: 30cqi; line-height: 0.9; white-space: normal; }
   .index { gap: 24px 16px; }
   .index-title { font-size: 1.1875rem; }
   .index-blurb { font-size: 0.9375rem; }
   .shot-thumbs { gap: 6px; }
-  .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
 @media (max-width: 350px) {
