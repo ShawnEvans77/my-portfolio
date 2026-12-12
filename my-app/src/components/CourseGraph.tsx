@@ -64,15 +64,6 @@ const tour = courses
   .slice(0, 12)
   .sort((a, b) => ((a * 7) % 12) - ((b * 7) % 12));
 
-const plural = (n: number) => `${n} course${n === 1 ? "" : "s"}`;
-
-function describe(i: number) {
-  const a = before[i].size;
-  const b = after[i].size;
-  if (a && b) return `${plural(a)} can lead here, and it leads to ${b} more`;
-  return a ? `${plural(a)} can lead here` : `Leads to ${plural(b)}`;
-}
-
 /** How many links each course is from the active one, going back through prerequisites and on to later courses. */
 function hopsFrom(start: number) {
   const hops = new Map([[start, 0]]);
@@ -104,7 +95,7 @@ function curveLength(curve: Curve) {
   return total;
 }
 
-/** Brooklyn College's CS prerequisites from Future-Study, drawn as threads that light up around one course. */
+/** Brooklyn College's CS prerequisites, scraped for Future-Study and drawn as threads that light up around one course. */
 export function CourseGraph() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(tour[0]);
@@ -403,14 +394,9 @@ export function CourseGraph() {
         role="img"
         aria-label={`Map of ${courses.length} Brooklyn College courses with a line from each prerequisite to the courses it leads to`}
       />
-      <figcaption>
-        <p className="graph-course" key={active}>
-          <strong>{course.title || course.code}</strong>
-          <span>{describe(active)}</span>
-        </p>
-        <p className="graph-source">
-          Brooklyn College computer science prerequisites, from <a href="#future-study">Future-Study</a>. Pick any course to trace it.
-        </p>
+      <figcaption key={active}>
+        <strong>{course.title || course.code}</strong>
+        {course.about && <p>{course.about}</p>}
       </figcaption>
     </figure>
   );

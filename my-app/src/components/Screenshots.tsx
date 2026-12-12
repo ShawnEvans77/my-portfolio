@@ -1,10 +1,11 @@
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { Project } from "../data";
+import { Window } from "./Window";
 
 /** One large screenshot, thumbnails to switch it, and a full-size view in a dialog. */
 export function Screenshots({ project }: { project: Project }) {
-  const { shots, title, frameBg } = project;
+  const { shots, title, frameBg, windowLabel } = project;
   const [index, setIndex] = useState(0);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const current = shots[index];
@@ -24,15 +25,17 @@ export function Screenshots({ project }: { project: Project }) {
   return (
     <div className="shots" data-reveal>
       <figure>
-        <button
-          type="button"
-          className="shot-stage"
-          style={{ background: frameBg }}
-          onClick={() => dialogRef.current?.showModal()}
-          aria-label={`Enlarge screenshot: ${current.caption}`}
-        >
-          <img key={current.src} src={current.src} alt={current.alt} loading="lazy" decoding="async" />
-        </button>
+        <Window label={windowLabel}>
+          <button
+            type="button"
+            className="shot-stage"
+            style={{ background: frameBg }}
+            onClick={() => dialogRef.current?.showModal()}
+            aria-label={`Enlarge screenshot: ${current.caption}`}
+          >
+            <img key={current.src} src={current.src} alt={current.alt} loading="lazy" decoding="async" />
+          </button>
+        </Window>
         <figcaption aria-live="polite">{current.caption}</figcaption>
       </figure>
 

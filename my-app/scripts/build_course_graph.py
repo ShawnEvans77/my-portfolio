@@ -2,7 +2,7 @@
 
 Usage: python scripts/build_course_graph.py <path to Future-Study>
 """
-import csv, json, sys
+import csv, json, re, sys
 from collections import Counter
 from pathlib import Path
 
@@ -10,7 +10,7 @@ data = Path(sys.argv[1]) / "data" / "csv"
 read = lambda name: list(csv.DictReader(open(data / name, encoding="utf-8-sig")))
 
 courses = {c["course_code"]: c for c in read("courses.csv") if c["division"] == "Undergraduate"}
-extra = {c["course_code"]: c["title"] for c in read("prereq_courses.csv")}
+extra = {c["course_code"]: c for c in read("prereq_courses.csv")}
 edges = sorted({
     (r["requires_code"], r["course_code"])
     for r in read("course_requisites.csv")
@@ -32,9 +32,20 @@ def depth(c, seen=()):
 for c in codes:
     depth(c)
 
+def short(text, limit=190):
+    """Whole sentences from the catalog description, without the enrollment notes in brackets."""
+    text = re.sub(r"\s*\([^()]*\)", "", text).strip()
+    kept = ""
+    for sentence in re.split(r"(?<=\.)\s+", text):
+        if len(kept) + len(sentence) >= limit:
+            break
+        kept = f"{kept} {sentence}".strip()
+    return kept or (re.sub(r"[,;]?( (and|for|of|or|the))*$", "", text[:limit].rsplit(" ", 1)[0]) + "…" if text else "")
+
 nodes = [{
     "code": c,
-    "title": courses[c]["title"] if c in courses else extra[c],
+    "title": (courses.get(c) or extra[c])["title"],
+    "about": short((courses.get(c) or extra[c])["description"]),
     "level": level[c],
     "needs": [codes.index(p) for p in needs[c]],
 } for c in codes]

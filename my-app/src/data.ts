@@ -25,6 +25,8 @@ export type Project = {
   discordUrl?: string;
   year: string;
   tag: string;
+  /** Name in the title bar of the screenshot window. */
+  windowLabel: string;
   /** Background behind letterboxed screenshots, matched to the app’s own UI. */
   frameBg: string;
   shots: readonly Shot[];
@@ -48,6 +50,7 @@ export const projects = [
     url: "https://github.com/kfranklyn7/Future-Study",
     year: "Nov. 2026",
     tag: "Hackathon project",
+    windowLabel: "futurestudy",
     frameBg: "#faf8f3",
     shots: [
       { src: "/projects/futurestudy-course-map.webp",        alt: "Future-Study course map home page with the progress card, legend and the start of the CS degree map", caption: "The degree map, with progress and what to take next" },
@@ -76,6 +79,7 @@ export const projects = [
     discordUrl: "https://discord.com/oauth2/authorize?client_id=1455036822014001168&permissions=68608&integration_type=0&scope=bot",
     year: "Dec. 2025 – Present",
     tag: "Solo project",
+    windowLabel: "marnie bot",
     frameBg: "#1a1a1e",
     shots: [
       { src: "/projects/marnie-dex.webp",    alt: "Marnie bot’s !dex embed for Morpeko-Full-Belly with flavor text, types, abilities, base-stat bars and type matchups", caption: "!dex gives a full Pokédex entry", fit: "contain" },
@@ -102,6 +106,7 @@ export const projects = [
     url: "https://github.com/ShawnEvans77/Socks",
     year: "Nov. 2025 – Present",
     tag: "Solo project",
+    windowLabel: "socks",
     frameBg: "#f1e1e7",
     shots: [
       { src: "/projects/socks-home.webp",    alt: "Socks home page with the current pay period, its due date, three employees and a saved timesheet", caption: "Pick a name to start (sample employees)" },
@@ -126,6 +131,7 @@ export const projects = [
     liveUrl: "https://cisc-1115.vercel.app/",
     year: "Feb. 2026 – Present",
     tag: "Solo project",
+    windowLabel: "cisc-1115.vercel.app",
     frameBg: "#faf7f2",
     shots: [
       { src: "/projects/maple-home.webp",       alt: "Maple home page with the title cisc 1115 and buttons for exams, questions, solutions and notes", caption: "Home page" },
@@ -205,9 +211,6 @@ export const courses = [
 export const activities = ["Black & Latino Male Initiative", "Computer Science Club"] as const;
 
 export const email = "shawnevans328@gmail.com";
-
-export const bio =
-  "I tutor computer science at Brooklyn College, where I earned my bachelor’s degree. I’m passionate about educating the next generation of engineers and preparing them for the challenges of tomorrow.";
 
 export const education = {
   school: "Brooklyn College",

@@ -3,7 +3,7 @@ import { Moon, Sun } from "lucide-react";
 import "@fontsource/young-serif/latin-400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "./styles/portfolio.css";
-import { activities, bio, courses, education, email, experience, navSections, profileLinks, projects, skills } from "./data";
+import { activities, courses, education, email, experience, navSections, profileLinks, projects, skills } from "./data";
 import { useActiveSection, useReveal } from "./hooks";
 import { useTheme } from "./theme";
 import { letterPull } from "./letterPull";
@@ -47,13 +47,10 @@ function Hero() {
   return (
     <header className="hero">
       <h1 aria-label="Shawn Evans" data-reveal {...letterPull}><Letters text="Shawn Evans" /></h1>
-      <div className="hero-row">
-        <p className="hero-bio">{bio}</p>
-        <p className="hero-links">
-          <ProfileLinks />
-          <a href={`mailto:${email}`}>Email</a>
-        </p>
-      </div>
+      <p className="hero-links hero-row">
+        <ProfileLinks />
+        <a href={`mailto:${email}`}>Email</a>
+      </p>
       <CourseGraph />
     </header>
   );

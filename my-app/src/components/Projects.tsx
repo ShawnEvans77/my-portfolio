@@ -3,6 +3,7 @@ import { Trophy } from "lucide-react";
 import type { Project } from "../data";
 import { Letters } from "./Letters";
 import { Screenshots } from "./Screenshots";
+import { Window } from "./Window";
 
 const VISIBLE_BULLETS = 3;
 const FLIP_MS = 900;
@@ -28,12 +29,14 @@ function IndexCard({ project, order }: { project: Project; order: number }) {
         onPointerEnter={e => { if (e.pointerType === "mouse") { setLoaded(true); setHovered(true); } }}
         onPointerLeave={() => { setHovered(false); setIndex(0); }}
       >
-        <span className="index-thumb" style={{ background: frameBg }}>
-          {/* The other screenshots only download once the card is hovered. */}
-          {(loaded ? shots : shots.slice(0, 1)).map((s, i) => (
-            <img key={s.src} src={s.src} alt="" decoding="async" data-shown={i === index || undefined} />
-          ))}
-        </span>
+        <Window>
+          <span className="index-thumb" style={{ background: frameBg }}>
+            {/* The other screenshots only download once the card is hovered. */}
+            {(loaded ? shots : shots.slice(0, 1)).map((s, i) => (
+              <img key={s.src} src={s.src} alt="" decoding="async" data-shown={i === index || undefined} />
+            ))}
+          </span>
+        </Window>
         <span className="index-title">{title}</span>
         <span className="index-blurb">{blurb}</span>
       </a>
