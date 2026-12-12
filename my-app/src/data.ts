@@ -40,9 +40,9 @@ export const projects = [
     blurb: "Prerequisite map for 172 computer science courses",
     tech: ["Python", "React", "TypeScript", "Snowflake Cortex AI", "Go"],
     award: "Winner, MLH Best Use of Snowflake at Brooklyn Hackday 2026",
-    summary: "Future-Study helps Brooklyn College students plan their computer science courses. It maps all 172 courses to their prerequisites, career paths and free learning resources. I built it with two teammates at Brooklyn Hackday 2026.",
+    summary: "Future-Study helps Brooklyn College students plan their computer science courses. It maps all 172 courses to their prerequisites, career paths and free learning resources. We built it as a team of three at Brooklyn Hackday 2026.",
     details: [
-      { label: "Course data", text: "I wrote Python scrapers that collect course information from the college's website, 19 bulletin PDFs and 91 syllabi. The data goes into 13 Snowflake tables. I then ran Cortex AI over every course to list the skills it teaches and the careers it leads to." },
+      { label: "Course data", text: "We wrote Python scrapers that collect course information from the college's website, 19 bulletin PDFs and 91 syllabi. The data goes into 13 Snowflake tables. We then ran Cortex AI over every course to list the skills it teaches and the careers it leads to." },
       { label: "Degree map", text: "Many prerequisite rules mix \"and\" with \"or\", such as \"MATH 1011 or MATH 1006 and 1201\". The app works out what each rule means, so the map can show which courses a student can take next. It also saves each student's credit progress." },
       { label: "Course recommendations", text: "Students can tell a chatbot what they're interested in and get course suggestions. Snowflake's Cortex Search finds matching courses, and an AI model ranks them and explains each pick in one sentence. A Go API sends the results to the React frontend." },
     ],
