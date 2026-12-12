@@ -33,7 +33,17 @@ export function Screenshots({ project }: { project: Project }) {
             onClick={() => dialogRef.current?.showModal()}
             aria-label={`Enlarge screenshot: ${current.caption}`}
           >
-            <img key={current.src} src={current.src} alt={current.alt} loading="lazy" decoding="async" />
+            {/* All of them stay mounted so one can fade into the next. The thumbnails load the same files. */}
+            {shots.map((shot, i) => (
+              <img
+                key={shot.src}
+                src={shot.src}
+                alt={i === index ? shot.alt : ""}
+                data-shown={i === index || undefined}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
           </button>
         </Window>
         <figcaption aria-live="polite">{current.caption}</figcaption>

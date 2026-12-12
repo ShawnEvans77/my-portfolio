@@ -145,10 +145,8 @@ p, li, dd { text-wrap: pretty; }
 
 .index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 56px); }
 .index-link { display: block; text-decoration: none; }
-.index-thumb { display: block; position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
-.index-thumb img { position: absolute; inset: 0; opacity: 0; transition: opacity 250ms, scale 900ms var(--ease); width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-.index-thumb img[data-shown] { opacity: 1; }
-.index-link:hover .index-thumb img { scale: 1.04; }
+.index-thumb { display: block; position: relative; isolation: isolate; aspect-ratio: 16 / 10; overflow: hidden; }
+.index-thumb img { object-fit: cover; object-position: top left; }
 .index-title { display: block; transition: color 200ms; font-family: var(--display); font-size: 1.375rem; line-height: 1.3; }
 .index-blurb { display: block; margin-top: 6px; color: var(--text-soft); line-height: 1.4; }
 .index-link:hover .index-title { color: var(--gold); }
@@ -206,18 +204,17 @@ p, li, dd { text-wrap: pretty; }
 .window--small .window-dots i { width: 7px; height: 7px; }
 .index-link:hover .window { border-color: var(--gold); }
 
-/* The dots hop in turn when the window is pointed at. */
-:is(.index-link, .window):hover .window-dots i { animation: hop 420ms var(--ease); }
-.window-dots i:nth-child(2) { animation-delay: 70ms !important; }
-.window-dots i:nth-child(3) { animation-delay: 140ms !important; }
+/* Screenshots fade into each other. The old one waits for the new one to cover it, so the frame never shows through. */
+.index-thumb img, .shot-stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms ease 180ms; }
+.index-thumb img[data-shown], .shot-stage img[data-shown] { z-index: 1; opacity: 1; transition: opacity 320ms ease; }
 
 .shots { position: sticky; top: calc(var(--nav-h) + 24px); }
-.shot-stage { display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; cursor: zoom-in; }
+.shot-stage { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; cursor: zoom-in; }
 .shot-stage:focus-visible { outline-offset: -3px; }
-.shot-stage img { width: 100%; height: 100%; object-fit: contain; }
+.shot-stage img { object-fit: contain; }
 .shots figcaption { margin-top: 20px; }
 .shot-thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.shot-thumb { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; opacity: 0.5; transition: opacity 150ms ease-out; }
+.shot-thumb { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; opacity: 0.5; transition: opacity 250ms ease; }
 .shot-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .shot-thumb:hover, .shot-thumb:focus-visible { opacity: 1; }
 .shot-thumb[aria-pressed="true"] { opacity: 1; outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -312,9 +309,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
 @keyframes rise-letter { from { transform: translateY(125%) rotate(8deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes rise-small { from { opacity: 0; transform: translateY(8px); } }
-@keyframes wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes shot-in { from { opacity: 0; transform: translateX(24px); } }
-@keyframes hop { 40% { transform: translateY(-4px); } }
 @keyframes draw { from { scale: 0 1; } }
 @keyframes redraw { from { background-size: 0 1px; } }
 
@@ -347,7 +341,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
 
 .index > li:not([data-in]), .rise:not([data-in]), .skill:not([data-in]) { opacity: 0; }
 .index > li[data-in] { animation: rise 800ms var(--ease) calc(var(--order) * 90ms) backwards; }
-.index > li[data-in] .window { animation: wipe 900ms var(--ease) calc(var(--order) * 90ms) backwards; }
 .rise[data-in], .skill[data-in] dt { animation: rise 800ms var(--ease) backwards; }
 .skill[data-in] li { animation: rise 700ms var(--ease) calc(var(--i) * 60ms + 250ms) backwards; }
 .skill[data-in] .string-line { animation: grow 1300ms var(--ease) backwards; }
@@ -355,9 +348,8 @@ body:has(.lightbox[open]) { overflow: hidden; }
 .skill[data-in] .string-pulse { animation: travel 6s linear calc(var(--order) * 900ms + 1400ms) infinite; }
 
 .shots:not([data-in]) { opacity: 0; }
-.shots[data-in] .window { animation: wipe 1000ms var(--ease) backwards; }
-.shot-stage img { animation: shot-in 450ms var(--ease); }
-.shots[data-in] .shot-thumbs, .shots[data-in] figcaption { animation: rise 700ms var(--ease) 350ms backwards; }
+.shots[data-in] .window { animation: rise 800ms var(--ease) backwards; }
+.shots[data-in] .shot-thumbs, .shots[data-in] figcaption { animation: rise 800ms var(--ease) 100ms backwards; }
 .lightbox[open] { animation: rise 350ms var(--ease); }
 
 /* ── Smaller screens ── */

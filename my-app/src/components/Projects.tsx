@@ -5,7 +5,7 @@ import { Letters } from "./Letters";
 import { Screenshots } from "./Screenshots";
 import { Window } from "./Window";
 
-const FLIP_MS = 900;
+const FLIP_MS = 1500;
 
 /** Thumbnail that flips through the project's screenshots while the mouse is over it. */
 function IndexCard({ project, order }: { project: Project; order: number }) {
