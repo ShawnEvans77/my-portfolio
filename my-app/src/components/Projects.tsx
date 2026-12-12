@@ -5,7 +5,6 @@ import { Letters } from "./Letters";
 import { Screenshots } from "./Screenshots";
 import { Window } from "./Window";
 
-const VISIBLE_BULLETS = 3;
 const FLIP_MS = 900;
 
 /** Thumbnail that flips through the project's screenshots while the mouse is over it. */
@@ -53,8 +52,7 @@ function ProjectIndex({ projects }: { projects: readonly Project[] }) {
 }
 
 function ProjectArticle({ project }: { project: Project }) {
-  const { slug, title, award, tag, year, summary, bullets, tech, url, liveUrl, discordUrl } = project;
-  const more = bullets.slice(VISIBLE_BULLETS);
+  const { slug, title, award, tag, year, summary, details, tech, url, liveUrl, discordUrl } = project;
 
   return (
     <article id={slug} className="project" aria-labelledby={`${slug}-title`}>
@@ -78,17 +76,12 @@ function ProjectArticle({ project }: { project: Project }) {
             {discordUrl && <a href={discordUrl} target="_blank" rel="noopener noreferrer">Add to a server</a>}
             <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} code on GitHub`}>Code on GitHub</a>
           </p>
-          <ul className="bullets">
-            {bullets.slice(0, VISIBLE_BULLETS).map(b => <li key={b}>{b}</li>)}
-          </ul>
-          {more.length > 0 && (
-            <details className="more">
-              <summary>{more.length} more highlight{more.length === 1 ? "" : "s"}</summary>
-              <ul className="bullets">
-                {more.map(b => <li key={b}>{b}</li>)}
-              </ul>
-            </details>
-          )}
+          {details.map(d => (
+            <div key={d.label} className="detail">
+              <h4>{d.label}</h4>
+              <p>{d.text}</p>
+            </div>
+          ))}
           <p className="project-tech">Built with {tech.join(", ")}</p>
         </div>
       </div>

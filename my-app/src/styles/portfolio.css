@@ -203,10 +203,9 @@ p, li, dd { text-wrap: pretty; }
 
 .bullets { display: grid; gap: 16px; color: var(--text-soft); }
 .bullets li { max-width: 68ch; }
-.more { margin-top: 16px; }
-.more summary { padding-block: 6px; color: var(--text); font-weight: 600; cursor: pointer; }
-.more summary:hover { color: var(--gold); }
-.more .bullets { margin-top: 12px; }
+.detail { margin-top: 20px; max-width: 68ch; }
+.detail h4 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+.detail p { margin-top: 2px; color: var(--text-soft); }
 .project-tech { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 /* Screenshots */
@@ -324,16 +323,6 @@ dl > .row { padding-block: 20px; }
 .shot-stage img { animation: shot-in 450ms var(--ease); }
 .shots[data-in] .shot-thumbs, .shots[data-in] figcaption { animation: rise 700ms var(--ease) 350ms backwards; }
 .lightbox[open] { animation: rise 350ms var(--ease); }
-
-@supports (interpolate-size: allow-keywords) {
-  :root { interpolate-size: allow-keywords; }
-  .more::details-content {
-    height: 0;
-    overflow: clip;
-    transition: height 450ms var(--ease), content-visibility 450ms allow-discrete;
-  }
-  .more[open]::details-content { height: auto; }
-}
 
 /* ── Smaller screens ── */
 
