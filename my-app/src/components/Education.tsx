@@ -50,7 +50,7 @@ function Gpa({ value }: { value: string }) {
 export function Education() {
   const listRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [fan, setFan] = useState<{ width: number; ys: number[] }>({ width: 0, ys: [] });
+  const [fan, setFan] = useState<{ width: number; height: number; ys: number[] }>({ width: 0, height: 0, ys: [] });
   const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
@@ -58,6 +58,7 @@ export function Education() {
     if (!list) return;
     const measure = () => setFan({
       width: svgRef.current?.clientWidth ?? 0,
+      height: list.offsetHeight,
       ys: Array.from(list.querySelectorAll<HTMLElement>("li"), li => li.offsetTop + li.offsetHeight / 2),
     });
     measure();
@@ -66,13 +67,13 @@ export function Education() {
     return () => ro.disconnect();
   }, []);
 
-  const { width: w, ys } = fan;
+  const { width: w, height, ys } = fan;
   const narrow = w < 60;
-  const hub = narrow ? { x: 8, y: 8 } : { x: 14, y: 20 };
+  const hub = narrow ? { x: 8, y: 8 } : { x: 40, y: height / 2 };
   const end = w - (narrow ? 8 : 16);
   const curve = (y: number) => narrow
     ? `M${hub.x} ${hub.y} C${hub.x} ${y} ${hub.x} ${y} ${end} ${y}`
-    : `M${hub.x} ${hub.y} C${w * 0.55} ${hub.y} ${w * 0.4} ${y} ${end} ${y}`;
+    : `M${hub.x} ${hub.y} C${w * 0.5} ${hub.y} ${w * 0.5} ${y} ${end} ${y}`;
 
   const group = (name: string) => (
     <>

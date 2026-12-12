@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import "@fontsource/young-serif/latin-400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "./styles/portfolio.css";
-import { email, experience, navSections, profileLinks, projects, skills } from "./data";
+import { email, experience, navSections, profileLinks, projects } from "./data";
 import { useActiveSection, useReveal } from "./hooks";
 import { letterPull } from "./letterPull";
 import { Letters } from "./components/Letters";
 import { CourseGraph } from "./components/CourseGraph";
 import { Career } from "./components/Career";
 import { Education } from "./components/Education";
+import { Skills } from "./components/Skills";
 import { Projects } from "./components/Projects";
 
 const sectionIds = navSections.map(s => s.id);
@@ -68,14 +69,7 @@ function SkillsSection() {
   return (
     <section id="skills" className="section">
       <h2 aria-label="Skills" data-reveal><Letters text="skills" /></h2>
-      <dl>
-        {skills.map(group => (
-          <div key={group.label} className="row" data-reveal>
-            <dt>{group.label}</dt>
-            <dd>{group.items.join(", ")}</dd>
-          </div>
-        ))}
-      </dl>
+      <Skills />
     </section>
   );
 }

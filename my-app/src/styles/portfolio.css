@@ -243,16 +243,7 @@ body:has(.lightbox[open]) { overflow: hidden; }
 
 /* Experience, education, skills */
 
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 16px clamp(32px, 4.5vw, 72px);
-  padding-block: 32px;
-  border-top: 1px solid var(--line);
-}
 .row-period { color: var(--text-soft); }
-dl > .row { padding-block: 36px; }
-.row > dt { font-family: var(--display); font-size: 1.25rem; line-height: 1.4; }
 
 /* Experience and education share the course map's threads. */
 
@@ -280,11 +271,15 @@ dl > .row { padding-block: 36px; }
 .stop-ring { fill: none; stroke: var(--gold); opacity: 0; }
 .stop[data-on] .stop-ring { animation: ring 1100ms var(--ease); }
 
+/* The fan fills the space between the college and a larger list. */
+.edu { --gap: clamp(200px, 27vw, 560px); grid-template-columns: max-content minmax(0, 1fr); align-items: center; }
+.edu h3 { font-size: clamp(1.875rem, 3vw, 3.25rem); }
+
 .edu-list { position: relative; }
 .edu-threads { left: calc(var(--gap) * -1); height: 100%; }
 .edu-list h4 { font-size: 1.0625rem; font-weight: 400; color: var(--text-soft); margin-bottom: 12px; }
 .edu-list ul + h4 { margin-top: 56px; }
-.edu-list li { width: fit-content; padding-block: 10px; font: 400 clamp(1.25rem, 1.8vw, 1.625rem)/1.3 var(--display); transition: color 250ms, translate 350ms var(--ease), opacity 250ms; }
+.edu-list li { width: fit-content; padding-block: 10px; font: 400 clamp(1.375rem, 2.2vw, 2.5rem)/1.3 var(--display); transition: color 250ms, translate 350ms var(--ease), opacity 250ms; }
 .edu-list li:hover { color: var(--thread); translate: 8px 0; }
 .edu-list[data-active] li:not(:hover) { opacity: 0.5; }
 .branch { transition: opacity 250ms; }
@@ -295,7 +290,22 @@ dl > .row { padding-block: 36px; }
 .branch-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 7 193; stroke-dashoffset: 8; }
 .edu-hub { fill: var(--gold); }
 .gpa { margin-top: 48px; color: var(--text-soft); }
-.gpa-value { color: var(--gold); font: 400 clamp(3rem, 5.5vw, 5rem)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.gpa-value { color: var(--gold); font: 400 clamp(3.5rem, 7vw, 8rem)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-right: 4px; }
+
+/* Skills hang from strings that can be plucked. */
+
+.skill { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 48px; padding-block: clamp(44px, 4vw, 72px); }
+.skill dt { font-size: 1.125rem; line-height: 1.4; padding-top: 0.5em; color: var(--thread); }
+.skill ul { display: flex; flex-wrap: wrap; gap: 12px clamp(24px, 2.6vw, 48px); }
+.skill li { font: 400 clamp(1.375rem, 2.2vw, 2.5rem)/1.3 var(--display); }
+.skill li span { display: inline-block; transition: color 250ms, opacity 250ms, translate 350ms var(--ease); }
+.skill li:hover span { color: var(--thread); translate: 0 -6px; }
+.skill ul:has(li:hover) li:not(:hover) span { opacity: 0.45; }
+.string { position: absolute; top: -30px; left: 0; width: 100%; height: 60px; overflow: visible; pointer-events: none; }
+.string path { fill: none; stroke-linecap: round; }
+.string-line { stroke: var(--thread); stroke-width: 1.5; opacity: 0.6; stroke-dasharray: 100; }
+.string-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 4 196; stroke-dashoffset: 8; }
+.string circle { fill: var(--thread); }
 
 /* ── Motion ── */
 
@@ -335,16 +345,14 @@ dl > .row { padding-block: 36px; }
 
 .hero-row { animation: rise 900ms var(--ease) 450ms backwards; }
 
-.index > li:not([data-in]), .rise:not([data-in]), .row:not([data-in]) { opacity: 0; }
+.index > li:not([data-in]), .rise:not([data-in]), .skill:not([data-in]) { opacity: 0; }
 .index > li[data-in] { animation: rise 800ms var(--ease) calc(var(--order) * 90ms) backwards; }
 .index > li[data-in] .window { animation: wipe 900ms var(--ease) calc(var(--order) * 90ms) backwards; }
-.rise[data-in], .row[data-in] > * { animation: rise 800ms var(--ease) backwards; }
-.row[data-in] > :last-child { animation-delay: 100ms; }
-
-/* The rule above each row draws in from the left. */
-.row { position: relative; border-top-color: transparent; }
-.row::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--line); transform-origin: left; }
-.row[data-in]::before { animation: draw 1100ms var(--ease) backwards; }
+.rise[data-in], .skill[data-in] dt { animation: rise 800ms var(--ease) backwards; }
+.skill[data-in] li { animation: rise 700ms var(--ease) calc(var(--i) * 60ms + 250ms) backwards; }
+.skill[data-in] .string-line { animation: grow 1300ms var(--ease) backwards; }
+.skill[data-in] .string circle { animation: pop 300ms backwards; }
+.skill[data-in] .string-pulse { animation: travel 6s linear calc(var(--order) * 900ms + 1400ms) infinite; }
 
 .shots:not([data-in]) { opacity: 0; }
 .shots[data-in] .window { animation: wipe 1000ms var(--ease) backwards; }
@@ -356,7 +364,7 @@ dl > .row { padding-block: 36px; }
 
 @media (max-width: 900px) {
   .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .project-main, .row { grid-template-columns: minmax(0, 1fr); }
+  .project-main { grid-template-columns: minmax(0, 1fr); }
   .project-main { margin-top: 32px; gap: 48px; }
   .shots { position: static; }
   .career, .edu { --gap: 32px; }
@@ -365,6 +373,8 @@ dl > .row { padding-block: 36px; }
   .career-threads { left: 0; width: var(--gap); }
   .edu-list { padding-left: 40px; margin-top: 28px; }
   .edu-threads { left: 0; }
+  .skill { grid-template-columns: minmax(0, 1fr); }
+  .skill dt { padding-top: 0; }
 }
 
 @media (max-width: 600px) {
