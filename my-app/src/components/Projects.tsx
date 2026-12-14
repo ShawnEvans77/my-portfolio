@@ -52,7 +52,7 @@ function ProjectIndex({ projects }: { projects: readonly Project[] }) {
 }
 
 function ProjectArticle({ project }: { project: Project }) {
-  const { slug, title, award, tag, year, summary, details, tech, url, liveUrl, discordUrl } = project;
+  const { slug, title, award, tag, year, summary, details, tech, url, liveUrl, discordUrl, downloadUrl } = project;
 
   return (
     <article id={slug} className="project" aria-labelledby={`${slug}-title`}>
@@ -74,6 +74,7 @@ function ProjectArticle({ project }: { project: Project }) {
           <p className="project-links">
             {liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">Open the site</a>}
             {discordUrl && <a href={discordUrl} target="_blank" rel="noopener noreferrer">Add to a server</a>}
+            {downloadUrl && <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download for Windows</a>}
             <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} code on GitHub`}>Code on GitHub</a>
           </p>
           {details.map(d => (

@@ -24,6 +24,7 @@ export type Project = {
   url: string;
   liveUrl?: string;
   discordUrl?: string;
+  downloadUrl?: string;
   year: string;
   tag: string;
   /** Name in the title bar of the screenshot window. */
@@ -89,24 +90,26 @@ export const projects = [
   {
     slug: "timesheet-generator",
     title: "Socks",
-    blurb: "Fills in Brooklyn College timesheet PDFs",
-    tech: ["Python", "Flask", "React", "TypeScript", "SQLite", "pypdf", "ReportLab"],
-    summary: "Socks fills in the timesheet PDF that Brooklyn College part-time workers hand in every two weeks. It handles missed days, split shifts and holidays. You can run it as a local web app or from the command line.",
+    blurb: "Windows app that fills in Brooklyn College timesheets",
+    tech: ["Python", "Flask", "React", "TypeScript", "SQLite", "pypdf", "ReportLab", "pywebview", "PyInstaller", "GitHub Actions"],
+    summary: "Socks is a Windows app that fills in the timesheet PDF Brooklyn College part-time workers hand in every two weeks. You save your weekly schedule once, and after that a timesheet takes a couple of clicks. It installs without Python or an administrator password, and it also comes with a command line version.",
     details: [
-      { label: "Entering hours", text: "Socks finds the current pay period and asks which days were different. You only fill in those days, and the total updates as you go. The web app has a React and TypeScript frontend and a Flask API." },
-      { label: "Making the PDF", text: "The app fills in the college's own form with pypdf. The form has no room for two shifts in one day, so the app draws those times onto the page with ReportLab. The finished PDF is ready to sign." },
-      { label: "Catching mistakes", text: "Employees, schedules and pay periods are stored in SQLite. The app rejects shifts that overlap or end before they start, and it checks them again before it makes a PDF. The app has 106 tests." },
+      { label: "Making the PDF", text: "Socks fills in the college's own form with pypdf and ReportLab. The form has no room for two shifts in one day, so the app draws both times diagonally in the same cell. The preview on screen is drawn from the same list of text and lines as the PDF, so the two always match." },
+      { label: "Catching mistakes", text: "You only enter the days that were different, and Socks works out the hours, due date and payday. It rejects shifts that overlap or end before they start. It checks the schedule saved in SQLite again before it makes a PDF, so a bad record can't put wrong hours on a timesheet." },
+      { label: "Windows releases", text: "The app runs a local Flask server and shows its React pages in its own window. For each new version, GitHub Actions runs the 140 tests and builds the installer. It then updates the previous version and makes a real timesheet in both programs before it publishes the release." },
     ],
     url: "https://github.com/ShawnEvans77/Socks",
+    downloadUrl: "https://github.com/ShawnEvans77/Socks/releases/latest",
     year: "Nov. 2025 – Present",
     tag: "Solo project",
     windowLabel: "socks",
-    frameBg: "#f1e1e7",
+    frameBg: "#f0e2e7",
     shots: [
-      { src: "/projects/socks-home.webp",    alt: "Socks home page with the current pay period, its due date, three employees and a saved timesheet", caption: "Pick a name to start (sample employees)" },
-      { src: "/projects/socks-changes.webp", alt: "Socks asking which days were different, with one day marked missed and an extra Saturday shift added", caption: "Only the days that changed need an answer" },
-      { src: "/projects/socks-result.webp",  alt: "Socks result page showing 34 hours, the due date, payday, what changed and a preview of the PDF", caption: "Hours, due date, payday and the PDF" },
-      { src: "/projects/socks-pdf.webp",     alt: "Hours table of the finished Brooklyn College timesheet PDF, with two split shifts written diagonally in their cells", caption: "The finished PDF, with split shifts drawn into the cells" },
+      { src: "/projects/socks-home.webp",     alt: "Socks start page with its logo circled by striped socks, the current pay period and a start button", caption: "The start page, with the current pay period" },
+      { src: "/projects/socks-changes.webp",  alt: "Socks asking which days were different, with one shift missed, one day missed and an extra Saturday shift added", caption: "Only the days that changed need an answer" },
+      { src: "/projects/socks-result.webp",   alt: "Socks result page showing 28 hours, the due date, payday, what changed and a preview of the PDF", caption: "Hours, due date, payday and the PDF" },
+      { src: "/projects/socks-pdf.webp",      alt: "Hours table of the finished Brooklyn College timesheet PDF, with two split shifts written diagonally in their cells", caption: "The finished PDF, with split shifts drawn into the cells" },
+      { src: "/projects/socks-days-off.webp", alt: "Socks calendar of the days the college is closed", caption: "Days off are left off the timesheet" },
     ],
   },
   {
