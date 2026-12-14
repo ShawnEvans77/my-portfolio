@@ -97,17 +97,20 @@ function curveLength(curve: Curve) {
 
 /** Brooklyn College's CS prerequisites, scraped for Future-Study and drawn as threads that light up around one course. */
 export function CourseGraph() {
+  const mapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(tour[0]);
   const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const course = courses[active];
 
   useEffect(() => {
+    const map = mapRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!map || !canvas || !ctx) return;
 
-    let w = 0, h = 0, raf = 0, onScreen = false, tall = false;
+    // w and h are the map itself. The canvas reaches past it by bleedX and bleedY so nothing is cut off at the map's edge.
+    let w = 0, h = 0, bleedX = 0, bleedY = 0, raf = 0, onScreen = false, tall = false;
     let introStart = 0, last = 0, lastSwitch = 0, step = 0;
     let current = tour[0], hops = hopsFrom(current), litFrom = 0;
     let pointer: { x: number; y: number } | null = null;
@@ -127,13 +130,16 @@ export function CourseGraph() {
     };
 
     const layout = () => {
-      const r = canvas.getBoundingClientRect();
+      const r = map.getBoundingClientRect();
+      const full = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width;
       h = r.height;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bleedX = r.left - full.left;
+      bleedY = r.top - full.top;
+      canvas.width = Math.round(full.width * dpr);
+      canvas.height = Math.round(full.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, bleedX * dpr, bleedY * dpr);
 
       tall = w < 600; // phones read it top to bottom
       const main = tall ? h : w;
@@ -191,7 +197,7 @@ export function CourseGraph() {
       const since = reduced ? Infinity : now - litFrom;
       const fade = reduced ? 1 : 1 - Math.exp(-dt * 7);
       const arrive = reduced ? 1 : Math.min(1, (now - introStart) / 900);
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(-bleedX, -bleedY, w + bleedX * 2, h + bleedY * 2);
       ctx.lineCap = "round";
 
       for (const e of edges) {
@@ -278,10 +284,12 @@ export function CourseGraph() {
       const width = ctx.measureText(label).width;
       const lx = x + 16 + width > w ? x - 16 - width : x + 16;
       const ly = Math.min(h - 12, Math.max(12, y));
-      ctx.globalAlpha = glow * 0.9;
-      ctx.fillStyle = colors.ink;
-      ctx.fillRect(lx - 5, ly - 12, width + 10, 24);
+      // A dark outline around the letters keeps them readable without boxing out the threads behind.
       ctx.globalAlpha = glow;
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 7;
+      ctx.lineJoin = "round";
+      ctx.strokeText(label, lx, ly + 1);
       ctx.fillStyle = colors.text;
       ctx.fillText(label, lx, ly + 1);
       ctx.globalAlpha = 1;
@@ -320,7 +328,7 @@ export function CourseGraph() {
     };
 
     const toLocal = (e: MouseEvent) => {
-      const r = canvas.getBoundingClientRect();
+      const r = map.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
     const onPointer = (e: PointerEvent) => {
@@ -355,6 +363,7 @@ export function CourseGraph() {
     layout();
     still();
     const ro = new ResizeObserver(() => { layout(); still(); });
+    ro.observe(map);
     ro.observe(canvas);
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting === onScreen) return;
@@ -362,31 +371,34 @@ export function CourseGraph() {
       cancelAnimationFrame(raf);
       if (onScreen && !reduced) raf = requestAnimationFrame(frame);
     });
-    io.observe(canvas);
-    canvas.addEventListener("pointermove", onPointer);
-    canvas.addEventListener("pointerdown", onPointer);
-    canvas.addEventListener("pointerleave", onLeave);
-    canvas.addEventListener("pointercancel", onLeave);
-    canvas.addEventListener("click", onClick);
+    io.observe(map);
+    map.addEventListener("pointermove", onPointer);
+    map.addEventListener("pointerdown", onPointer);
+    map.addEventListener("pointerleave", onLeave);
+    map.addEventListener("pointercancel", onLeave);
+    map.addEventListener("click", onClick);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      canvas.removeEventListener("pointermove", onPointer);
-      canvas.removeEventListener("pointerdown", onPointer);
-      canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("pointercancel", onLeave);
-      canvas.removeEventListener("click", onClick);
+      map.removeEventListener("pointermove", onPointer);
+      map.removeEventListener("pointerdown", onPointer);
+      map.removeEventListener("pointerleave", onLeave);
+      map.removeEventListener("pointercancel", onLeave);
+      map.removeEventListener("click", onClick);
     };
   }, [reduced]);
 
   return (
     <figure className="graph">
-      <canvas
-        ref={canvasRef}
+      <div
+        ref={mapRef}
+        className="graph-map"
         role="img"
         aria-label={`Map of ${courses.length} Brooklyn College courses with a line from each prerequisite to the courses it leads to`}
-      />
+      >
+        <canvas ref={canvasRef} />
+      </div>
       <figcaption key={active}>
         <strong>{course.title || course.code}</strong>
         {course.about && <p>{course.about}</p>}
