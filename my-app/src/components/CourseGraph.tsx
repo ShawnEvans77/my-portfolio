@@ -110,7 +110,7 @@ export function CourseGraph() {
     if (!map || !canvas || !ctx) return;
 
     // w and h are the map itself. The canvas reaches past it by bleedX and bleedY so nothing is cut off at the map's edge.
-    let w = 0, h = 0, bleedX = 0, bleedY = 0, raf = 0, onScreen = false, tall = false;
+    let w = 0, h = 0, bleedX = 0, bleedY = 0, dpr = 1, raf = 0, onScreen = false, tall = false;
     let introStart = 0, last = 0, lastSwitch = 0, step = 0;
     let current = tour[0], hops = hopsFrom(current), litFrom = 0;
     let pointer: { x: number; y: number } | null = null;
@@ -132,7 +132,7 @@ export function CourseGraph() {
     const layout = () => {
       const r = map.getBoundingClientRect();
       const full = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = r.width;
       h = r.height;
       bleedX = r.left - full.left;
@@ -206,8 +206,10 @@ export function CourseGraph() {
           ? [a.x, a.y, a.x, (a.y + b.y) / 2, b.x, (a.y + b.y) / 2, b.x, b.y]
           : [a.x, a.y, (a.x + b.x) / 2, a.y, (a.x + b.x) / 2, b.y, b.x, b.y];
         ctx.strokeStyle = colors[e.color];
-        ctx.lineWidth = 1;
-        ctx.globalAlpha = colors.rest * arrive;
+        // Browsers draw lines under one device pixel wide far faster, which doubles the frame rate on sharp screens.
+        // The extra opacity makes up for the thinner line.
+        ctx.lineWidth = 0.99 / dpr;
+        ctx.globalAlpha = Math.min(1, colors.rest * dpr) * arrive;
         trace(curve);
 
         // A thread is lit only if it is on a path through the active course.
