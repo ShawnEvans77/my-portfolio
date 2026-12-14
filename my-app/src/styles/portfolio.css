@@ -170,6 +170,11 @@ p, li, dd { text-wrap: pretty; }
   gap: 24px clamp(40px, 6.5vw, 120px);
 }
 .project-main { margin-top: clamp(32px, 3.5vw, 56px); align-items: start; }
+/* Every second project puts its text on the left and its screenshots on the right. Phones keep screenshots first. */
+@media (min-width: 901px) {
+  .project:nth-of-type(even) .project-main { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .project:nth-of-type(even) .shots { order: 1; }
+}
 .project h3 { font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1.1; letter-spacing: -0.03em; margin-left: -0.03em; }
 .project-meta { color: var(--text-soft); }
 .award {
