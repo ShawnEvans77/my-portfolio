@@ -100,7 +100,7 @@ export const projects = [
     ],
     url: "https://github.com/ShawnEvans77/Socks",
     downloadUrl: "https://github.com/ShawnEvans77/Socks/releases/latest",
-    year: "Nov. 2025 – Present",
+    year: "Nov. 2025 – Dec. 2026",
     tag: "Solo project",
     windowLabel: "socks",
     frameBg: "#f0e2e7",
