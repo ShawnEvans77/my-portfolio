@@ -116,9 +116,9 @@ export default function App() {
       <Nav />
       <Hero />
       <main>
+        <EducationSection />
         <Projects projects={projects} />
         <ExperienceSection />
-        <EducationSection />
         <SkillsSection />
       </main>
       <Contact />

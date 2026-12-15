@@ -12,8 +12,6 @@ export type Shot = {
 export type Project = {
   slug: string;
   title: string;
-  /** One line under the thumbnail in the project index. */
-  blurb: string;
   tech: readonly string[];
   /** Prize or recognition, shown next to the title. */
   award?: string;
@@ -38,7 +36,6 @@ export const projects = [
   {
     slug: "future-study",
     title: "Future-Study",
-    blurb: "Prerequisite map for 172 computer science courses",
     tech: ["Python", "React", "TypeScript", "Snowflake Cortex AI", "Go"],
     award: "Winner, MLH Best Use of Snowflake at Brooklyn Hackday 2026",
     summary: "Future-Study helps Brooklyn College students plan their computer science courses. It maps all 172 courses to their prerequisites, career paths and free learning resources. We built it as a team of three at Brooklyn Hackday 2026.",
@@ -64,7 +61,6 @@ export const projects = [
   {
     slug: "discord-bot",
     title: "Marnie",
-    blurb: "Discord bot for Pokémon lookups and games",
     tech: ["Python", "discord.py", "PokeAPI", "pandas", "Pillow", "Flask", "Docker", "Render"],
     summary: "Marnie is a Discord bot that a 15-member server uses every day. It has 21 commands for Pokémon lookups, team building, chat word clouds, mute alerts and a guessing game. It runs 24/7 in a Docker container on Render.",
     details: [
@@ -90,7 +86,6 @@ export const projects = [
   {
     slug: "timesheet-generator",
     title: "Socks",
-    blurb: "Windows app that fills in Brooklyn College timesheets",
     tech: ["Python", "Flask", "React", "TypeScript", "SQLite", "pypdf", "ReportLab", "pywebview", "PyInstaller", "GitHub Actions"],
     summary: "Socks is a Windows app that fills in the timesheet PDF Brooklyn College part-time workers hand in every two weeks. You save your weekly schedule once, and after that a timesheet takes a couple of clicks. It installs without Python or an administrator password, and it also comes with a command line version.",
     details: [
@@ -115,7 +110,6 @@ export const projects = [
   {
     slug: "maple",
     title: "Maple",
-    blurb: "Study site for the intro Java course",
     tech: ["React", "TypeScript", "Vite", "React Router", "Vitest", "KaTeX", "Vercel"],
     summary: "Maple is a study site for CISC 1115, Brooklyn College's intro Java course. It has 58 questions from 5 past finals with worked solutions, and 21 topic notes. I built it because I saw a gap between what students know and what the exams expect.",
     details: [
@@ -223,9 +217,9 @@ export const profileLinks = [
 ] as const;
 
 export const navSections = [
+  { id: "education",  label: "Education" },
   { id: "projects",   label: "Projects" },
   { id: "experience", label: "Experience" },
-  { id: "education",  label: "Education" },
   { id: "skills",     label: "Skills" },
   { id: "contact",    label: "Contact" },
 ] as const;
