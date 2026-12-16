@@ -91,7 +91,7 @@ export const projects = [
     details: [
       { label: "Making the PDF", text: "Socks fills in the college's own form with pypdf and ReportLab. The form has no room for two shifts in one day, so the app draws both times diagonally in the same cell. The preview on screen is drawn from the same list of text and lines as the PDF, so the two always match." },
       { label: "Catching mistakes", text: "You only enter the days that were different, and Socks works out the hours, due date and payday. It rejects shifts that overlap or end before they start. It checks the schedule saved in SQLite again before it makes a PDF, so a bad record can't put wrong hours on a timesheet." },
-      { label: "Windows releases", text: "The app runs a local Flask server and shows its React pages in its own window. For each new version, GitHub Actions runs the 140 tests and builds the installer. It then updates the previous version and makes a real timesheet in both programs before it publishes the release." },
+      { label: "Windows releases", text: "The app runs a local Flask server and shows its React pages in its own window. For each new version, GitHub Actions runs the 169 tests and builds the installer. It then updates the previous version and makes a real timesheet in both programs before it publishes the release." },
     ],
     url: "https://github.com/ShawnEvans77/Socks",
     downloadUrl: "https://github.com/ShawnEvans77/Socks/releases/latest",
@@ -101,8 +101,9 @@ export const projects = [
     frameBg: "#f0e2e7",
     shots: [
       { src: "/projects/socks-home.webp",     alt: "Socks start page with its logo circled by striped socks, the current pay period and a start button", caption: "The start page, with the current pay period" },
+      { src: "/projects/socks-welcome.webp",  alt: "Socks welcome screen for a new copy, saying add an employee to get started, with an add employee button", caption: "A new copy starts by adding an employee" },
       { src: "/projects/socks-changes.webp",  alt: "Socks asking which days were different, with one shift missed, one day missed and an extra Saturday shift added", caption: "Only the days that changed need an answer" },
-      { src: "/projects/socks-result.webp",   alt: "Socks result page showing 28 hours, the due date, payday, what changed and a preview of the PDF", caption: "Hours, due date, payday and the PDF" },
+      { src: "/projects/socks-result.webp",   alt: "Socks result page showing 28 hours split by week, the due date, payday and a preview of the PDF", caption: "Hours, due date, payday and the PDF" },
       { src: "/projects/socks-pdf.webp",      alt: "Hours table of the finished Brooklyn College timesheet PDF, with two split shifts written diagonally in their cells", caption: "The finished PDF, with split shifts drawn into the cells" },
       { src: "/projects/socks-days-off.webp", alt: "Socks calendar of the days the college is closed", caption: "Days off are left off the timesheet" },
     ],
