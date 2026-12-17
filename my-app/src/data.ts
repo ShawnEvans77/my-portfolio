@@ -69,7 +69,7 @@ export const projects = [
       { label: "Windows releases", text: "The app runs a local Flask server and shows its React pages in its own window. For each new version, GitHub Actions runs the 169 tests and builds the installer. It then updates the previous version and makes a real timesheet in both programs before it publishes the release." },
     ],
     url: "https://github.com/ShawnEvans77/Socks",
-    downloadUrl: "https://github.com/ShawnEvans77/Socks/releases/latest",
+    downloadUrl: "https://socks-download.vercel.app/",
     year: "Dec. 2025 – Dec. 2026",
     tag: "Solo project",
     windowLabel: "socks",
