@@ -120,7 +120,7 @@ export const projects = [
     ],
     url: "https://github.com/ShawnEvans77/cisc-1115",
     liveUrl: "https://cisc-1115.vercel.app/",
-    year: "Feb. 2026 – Present",
+    year: "Feb. 2026 – Dec. 2026",
     tag: "Solo project",
     windowLabel: "cisc-1115.vercel.app",
     frameBg: "#faf7f2",
