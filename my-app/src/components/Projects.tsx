@@ -9,7 +9,9 @@ function ProjectArticle({ project }: { project: Project }) {
   return (
     <article id={slug} className="project" aria-labelledby={`${slug}-title`}>
       <header className="project-head">
-        <h3 id={`${slug}-title`} aria-label={title} data-reveal><Letters text={title} /></h3>
+        <h3 id={`${slug}-title`} data-reveal>
+          <a href={liveUrl ?? downloadUrl ?? url} target="_blank" rel="noopener noreferrer" aria-label={title}><Letters text={title} /></a>
+        </h3>
         <p className="project-meta">{tag}, {year}</p>
       </header>
 

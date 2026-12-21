@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-/** Splits text so each letter can rise into place. The parent heading needs an aria-label. */
+/** Splits text so each letter can rise into place. The parent heading or link needs an aria-label. */
 export function Letters({ text }: { text: string }) {
   const words = text.split(" ");
   return words.map((word, w) => {

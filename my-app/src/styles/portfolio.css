@@ -166,6 +166,14 @@ p, li, dd { text-wrap: pretty; }
   .project:nth-of-type(even) .shots { order: 1; }
 }
 .project h3 { font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1.1; letter-spacing: -0.03em; margin-left: -0.03em; }
+.project h3 a {
+  display: inline-block;
+  padding-bottom: 0.08em;
+  text-decoration: none;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 2px no-repeat;
+  transition: color 200ms;
+}
+.project h3 a:hover { color: var(--gold); animation: redraw-title 600ms var(--ease); }
 .project-meta { color: var(--text-soft); }
 .award {
   display: inline-flex;
@@ -314,6 +322,7 @@ body:has(.lightbox[open]) { overflow: hidden; }
 @keyframes rise-small { from { opacity: 0; transform: translateY(8px); } }
 @keyframes draw { from { scale: 0 1; } }
 @keyframes redraw { from { background-size: 0 1px; } }
+@keyframes redraw-title { from { background-size: 0 2px; } }
 
 /* Letters slide up from behind the bottom edge of their word. */
 .word { display: inline-block; white-space: nowrap; clip-path: inset(-20% -20% -22% -20%); }
