@@ -112,7 +112,7 @@ export const projects = [
     slug: "maple",
     title: "Maple",
     tech: ["React", "TypeScript", "Vite", "React Router", "KaTeX", "Vercel"],
-    summary: "Maple is a study site for CISC 1115, Brooklyn College's intro Java course. It has 58 questions from 5 past finals with worked solutions, and 21 topic notes. I built it because I saw a gap between what students know and what the exams expect.",
+    summary: "Maple is a study site for CISC 1115, Brooklyn College's intro Java course. It has 66 questions from 6 past finals with worked solutions, and 21 topic notes. I built it because I saw a gap between what students know and what the exams expect.",
     details: [
       { label: "Java in the browser", text: "Students can try Java's printf and String methods right on the site. I rewrote them in TypeScript to match Java 25's rounding and error messages." },
       { label: "Algorithm visualizer", text: "The visualizer steps through binary search, linear search, bubble sort and selection sort on any array a student types in. It highlights the line of Java that is running, and it builds the trace chart students have to write on the exam." },
@@ -125,11 +125,12 @@ export const projects = [
     windowLabel: "cisc-1115.vercel.app",
     frameBg: "#faf7f2",
     shots: [
-      { src: "/projects/maple-home.webp",       alt: "Maple home page with the title cisc 1115 and buttons for exams, questions, solutions and notes", caption: "Home page" },
-      { src: "/projects/maple-visualizer.webp", alt: "Bubble sort visualizer partway through a run, showing 9 and 6 being swapped", caption: "Bubble sort, one step at a time" },
-      { src: "/projects/maple-printf.webp",     alt: "printf playground showing 2.675 printed as 2.68 and 0.5 printed as 1, with the reason for each", caption: "printf playground, matching Java's rounding" },
-      { src: "/projects/maple-calculator.webp", alt: "Binary calculator adding 1011 and 110 with the carries written above", caption: "Binary addition with the carries shown" },
-      { src: "/projects/maple-converter.webp",  alt: "Number converter turning decimal 246 into hexadecimal F6 in three steps", caption: "Number converter with every step" },
+      { src: "/projects/maple-home.webp",       alt: "Maple home page with the title cisc 1115, buttons for exams, questions, solutions and notes, and stacks of pancakes with syrup pouring over them", caption: "Home page" },
+      { src: "/projects/maple-exams.webp",      alt: "Past exams page with a search box and links to the fall 2017 and fall 2018 exam PDFs", caption: "Past exam PDFs" },
+      { src: "/projects/maple-question.webp",   alt: "Question 5b from fall 2020, asking for a Java expression that computes a fraction", caption: "A question from the fall 2020 final" },
+      { src: "/projects/maple-solution.webp",   alt: "Solution to question 5b from fall 2020, with the Java expression below the question", caption: "The worked solution" },
+      { src: "/projects/maple-visualizer.webp", alt: "Bubble sort visualizer partway through a run, comparing 10 and 7", caption: "Bubble sort, one step at a time" },
+      { src: "/projects/maple-converter.webp",  alt: "Number converter turning hexadecimal 2F into decimal 47 in two steps", caption: "Number converter with every step" },
     ],
   },
 ] as const satisfies readonly Project[];
