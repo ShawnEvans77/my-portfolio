@@ -21,7 +21,6 @@ export type Project = {
   details: readonly { label: string; text: string }[];
   url: string;
   liveUrl?: string;
-  discordUrl?: string;
   downloadUrl?: string;
   year: string;
   tag: string;
@@ -96,7 +95,6 @@ export const projects = [
     ],
     url: "https://github.com/ShawnEvans77/marnie-bot",
     liveUrl: "https://marnie-bot.onrender.com/",
-    discordUrl: "https://discord.com/oauth2/authorize?client_id=1455036822014001168&permissions=68608&integration_type=0&scope=bot",
     year: "Dec. 2025 – Dec. 2026",
     tag: "Solo project",
     windowLabel: "marnie bot",
