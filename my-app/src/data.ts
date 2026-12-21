@@ -15,9 +15,9 @@ export type Project = {
   tech: readonly string[];
   /** Prize or recognition, shown next to the title. */
   award?: string;
-  /** What the project is and who uses it. */
+  /** What the project is and what it does, in one or two short sentences. */
   summary: string;
-  /** Three short paragraphs, one topic each. */
+  /** Three or four short paragraphs, one topic each. */
   details: readonly { label: string; text: string }[];
   url: string;
   liveUrl?: string;
@@ -38,11 +38,11 @@ export const projects = [
     title: "Future-Study",
     tech: ["Python", "React", "TypeScript", "Snowflake Cortex AI", "Go"],
     award: "Winner, MLH Best Use of Snowflake at Brooklyn Hackday 2026",
-    summary: "Future-Study helps Brooklyn College students plan their computer science courses. It maps all 172 courses to their prerequisites, career paths and free learning resources. We built it as a team of three at Brooklyn Hackday 2026.",
+    summary: "Future-Study is a degree planner for Brooklyn College computer science students. It shows which courses they can take next and recommends ones that fit their interests.",
     details: [
-      { label: "Course data", text: "We wrote Python scrapers that collect course information from the college's website, 19 bulletin PDFs and 91 syllabi. The data goes into 13 Snowflake tables. We then ran Cortex AI over every course to list the skills it teaches and the careers it leads to." },
-      { label: "Degree map", text: "Many prerequisite rules mix \"and\" with \"or\", such as \"MATH 1011 or MATH 1006 and 1201\". The app works out what each rule means, so the map can show which courses a student can take next. It also saves each student's credit progress." },
-      { label: "Course recommendations", text: "Students can tell a chatbot what they're interested in and get course suggestions. Snowflake's Cortex Search finds matching courses, and an AI model ranks them and explains each pick in one sentence. A Go API sends the results to the React frontend." },
+      { label: "Degree map", text: "Students mark the courses they've finished, and the map unlocks the ones they're ready for. When a prerequisite can be met by more than one course, finishing any of them counts. We built the map with React Flow, and it saves progress in the browser." },
+      { label: "Course recommendations", text: "Students describe their interests in a chat. Snowflake's Cortex Search finds matching courses, then an AI model ranks them and explains each pick. Our Go API drops any course that wasn't in the search results, so the model can't recommend one that doesn't exist." },
+      { label: "Data pipeline", text: "Our Python scrapers collect the college's catalog, bulletin PDFs, syllabi and degree maps, and load them into Snowflake. Cortex AI then reads each course and returns its skills and career paths as structured JSON. SQL turns the JSON into tables the app can query." },
     ],
     url: "https://github.com/kfranklyn7/Future-Study",
     year: "Nov. 2026",
@@ -62,11 +62,11 @@ export const projects = [
     slug: "timesheet-generator",
     title: "Socks",
     tech: ["Python", "Flask", "React", "TypeScript", "SQLite", "pypdf", "ReportLab", "pywebview", "PyInstaller", "GitHub Actions"],
-    summary: "Socks is a Windows app that fills in the timesheet PDF Brooklyn College part-time workers hand in every two weeks. You save your weekly schedule once, and after that a timesheet takes a couple of clicks. It installs without Python or an administrator password, and it also comes with a command line version.",
+    summary: "Socks is a Windows app that fills out Brooklyn College's part-time timesheets. What used to take minutes now takes seconds.",
     details: [
-      { label: "Making the PDF", text: "Socks fills in the college's own form with pypdf and ReportLab. The form has no room for two shifts in one day, so the app draws both times diagonally in the same cell. The preview on screen is drawn from the same list of text and lines as the PDF, so the two always match." },
-      { label: "Catching mistakes", text: "You only enter the days that were different, and Socks works out the hours, due date and payday. It rejects shifts that overlap or end before they start. It checks the schedule saved in SQLite again before it makes a PDF, so a bad record can't put wrong hours on a timesheet." },
-      { label: "Windows releases", text: "The app runs a local Flask server and shows its React pages in its own window. GitHub Actions builds the Windows installer for each new version, and the installed app updates itself to the newest release." },
+      { label: "Making the PDF", text: "Socks fills in the college's official form with pypdf. The form has no room for two shifts in one day, so ReportLab draws both sets of times diagonally in the same cell. The on-screen preview uses the same drawing instructions as the PDF, so the two match." },
+      { label: "Hours and schedules", text: "You save your weekly schedule once, then only enter the days that changed. Socks works out the hours, due date and payday, and it leaves out days the college is closed. Schedules are stored in SQLite. Socks rejects overlapping shifts, and it checks saved schedules again before making a PDF." },
+      { label: "Desktop app and updates", text: "The app runs a local Flask server and shows its React pages in a desktop window. When I tag a new version, GitHub Actions builds the installer and tests it as an update to the previous release. Installed copies find the new version through GitHub and update in one click, without touching saved data." },
     ],
     url: "https://github.com/ShawnEvans77/Socks",
     downloadUrl: "https://socks-download.vercel.app/",
@@ -87,11 +87,12 @@ export const projects = [
     slug: "discord-bot",
     title: "Marnie",
     tech: ["Python", "discord.py", "Claude API", "PokeAPI", "pandas", "Pillow", "Flask", "React", "TypeScript", "Docker", "Render"],
-    summary: "Marnie is a Discord bot that a 15-member server uses every day. It has 26 commands for Pokémon lookups, team building, AI answers, chat stats and a guessing game. It runs in a Docker container on Render, and anyone can add it to a server from its website.",
+    summary: "Marnie is a Discord bot for Pokémon fans. She looks up Pokémon, helps build teams, and answers questions with AI.",
     details: [
-      { label: "Pokémon lookups", text: "The bot checks each name against local CSV files of 1,350 Pokémon, 936 moves, 2,222 items and 373 abilities before it calls PokeAPI. Fuzzy matching corrects typos, and an alias table handles nicknames. For team building, !learn checks whether a Pokémon can know a set of moves, and !ds searches with 17 kinds of filters. Both are Python ports of Pokémon Showdown commands." },
-      { label: "AI answers", text: "Five commands use the Claude API to answer in Marnie's own voice. !ask answers questions, !settle reads the last 100 messages to decide who won an argument, and !review scores the chat out of 10. Every command has a cooldown and daily limits for each person and for the whole bot, which keeps the cost to a few dollars a day at most." },
-      { label: "Website and live status", text: "The React website has an invite button, a searchable list of every command, and a panel that shows whether Marnie is online. The numbers come from a Flask API that runs on its own thread inside the bot. The panel checks it every 20 seconds, and it can tell when the server is running but Discord is out of reach." },
+      { label: "Pokémon lookups", text: "Marnie understands nicknames, Pokédex numbers and typos. She checks a name against local lists first, uses fuzzy matching if nothing fits, and then gets live data from PokeAPI. Requests run on worker threads with a timeout and a retry, so a slow one doesn't freeze the bot." },
+      { label: "Team building", text: "!learn checks whether a Pokémon can legally know a set of moves together, including moves from events, breeding and older games. !ds searches for Pokémon by type, stats, moves and more. I ported both from Pokémon Showdown's TypeScript to Python, and they run on local data." },
+      { label: "AI answers", text: "Marnie uses the Claude API to answer questions, settle arguments and review the chat. For an argument, she reads the recent messages and decides who is right. Claude can call a tool to look up server members when it needs to know who someone is. Cooldowns and daily limits control the cost." },
+      { label: "Website", text: "People can add Marnie to a server, search her commands and see whether she's online. The React site gets her status from a Flask API running on its own thread inside the bot. It can tell when her server is up but Discord is unreachable." },
     ],
     url: "https://github.com/ShawnEvans77/marnie-bot",
     liveUrl: "https://marnie-bot.onrender.com/",
@@ -113,11 +114,11 @@ export const projects = [
     slug: "maple",
     title: "Maple",
     tech: ["React", "TypeScript", "Vite", "React Router", "KaTeX", "Vercel"],
-    summary: "Maple is a study site for CISC 1115, Brooklyn College's intro Java course. It has 66 questions from 6 past finals with worked solutions, and 21 topic notes. I built it because I saw a gap between what students know and what the exams expect.",
+    summary: "Maple is a study site for Brooklyn College's intro Java course. It has past exam questions, worked solutions and interactive notes.",
     details: [
-      { label: "Java in the browser", text: "Students can try Java's printf and String methods right on the site. I rewrote them in TypeScript to match Java 25's rounding and error messages." },
-      { label: "Algorithm visualizer", text: "The visualizer steps through binary search, linear search, bubble sort and selection sort on any array a student types in. It highlights the line of Java that is running, and it builds the trace chart students have to write on the exam." },
-      { label: "Number tools", text: "The converter shows every step of binary, decimal and hex conversions up to 65,535. There's also a binary calculator that adds and subtracts binary numbers and shows the carries." },
+      { label: "Algorithm visualizer", text: "Students type in an array and step through a search or sort. Each step highlights the line of Java that is running and shows the variables. It also builds the trace chart students have to write on the exam." },
+      { label: "Java in the browser", text: "Students can try printf and String methods without installing Java. I rewrote those parts of Java in TypeScript, including its rounding rules and the exceptions it throws. The page makes every space in the output visible and highlights the characters a String method used." },
+      { label: "Number tools", text: "A converter shows the work for each step between binary, decimal and hex. A binary calculator adds and subtracts one column at a time, showing each carry and borrow." },
     ],
     url: "https://github.com/ShawnEvans77/cisc-1115",
     liveUrl: "https://cisc-1115.vercel.app/",
