@@ -46,7 +46,7 @@ export function Screenshots({ project }: { project: Project }) {
             ))}
           </button>
         </Window>
-        <figcaption aria-live="polite">{current.caption}</figcaption>
+        <figcaption key={index} aria-live="polite">{current.caption}</figcaption>
       </figure>
 
       <div className="shot-thumbs" role="group" aria-label={`${title} screenshots`}>

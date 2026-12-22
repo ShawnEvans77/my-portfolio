@@ -1,15 +1,91 @@
+import { useEffect, useRef, useState } from "react";
 import { Trophy } from "lucide-react";
 import type { Project } from "../data";
+import { letterPull } from "../letterPull";
+import { THREADS, braid, followReader, moveLight } from "../threads";
 import { Letters } from "./Letters";
 import { Screenshots } from "./Screenshots";
+import { Stop, Threads } from "./Threads";
 
-function ProjectArticle({ project }: { project: Project }) {
+const WIDE = "(min-width: 1024px)"; // keep in step with portfolio.css
+const SWING = 15;
+
+/** Where one project's threads run, in px from the top left of its article. */
+type Route = {
+  /** Where the threads come in: the section heading, or the bottom of the project above. */
+  from: { x: number; y: number };
+  rail: number;
+  /** Where the threads finish crossing the page and start down the rail. */
+  land: number;
+  /** One stop beside each paragraph's label. */
+  stops: number[];
+  end: number;
+};
+
+function measureRoutes(section: HTMLElement): Route[] {
+  const wide = window.matchMedia(WIDE).matches;
+  let previousRail = 0;
+
+  return Array.from(section.querySelectorAll<HTMLElement>(".project"), (article, i) => {
+    const stops = Array.from(article.querySelectorAll<HTMLElement>(".chapter h4"), label =>
+      label.offsetTop + parseFloat(getComputedStyle(label).lineHeight) / 2);
+    const end = article.offsetHeight + 1; // overlaps the next project, so rounding never leaves a gap
+    if (!wide) return { from: { x: 8, y: stops[0] }, rail: 8, land: stops[0], stops, end: stops.at(-1)! };
+
+    const main = article.querySelector<HTMLElement>(".project-main")!;
+    const shots = article.querySelector<HTMLElement>(".shots")!;
+    const half = parseFloat(getComputedStyle(main).columnGap) / 2;
+    const onLeft = shots.offsetLeft < half;
+    const rail = onLeft ? shots.offsetLeft + shots.offsetWidth + half : shots.offsetLeft - half;
+    const land = parseFloat(getComputedStyle(article).paddingTop);
+
+    let from = { x: previousRail, y: 0 };
+    if (i === 0) {
+      const heading = section.querySelector("h2 .word")!.getBoundingClientRect();
+      const box = article.getBoundingClientRect();
+      from = { x: heading.right - box.left + 28, y: heading.top + heading.height * 0.56 - box.top };
+    }
+    previousRail = rail;
+    return { from, rail, land, stops, end };
+  });
+}
+
+/** Crosses the page in one sweep, with the threads fanned apart in the middle, then braids down the rail. */
+function routePath({ from, rail, land, stops, end }: Route, swing: number, first: boolean) {
+  const drop = land - from.y;
+  const fan = swing * drop * 0.2;
+  const sweep = first
+    ? `C${from.x + (rail - from.x) * 0.6} ${from.y + Math.max(0, fan)} ${rail + swing * SWING} ${from.y + drop * 0.3} ${rail} ${land}`
+    : `C${from.x} ${from.y + drop * 0.55 + fan} ${rail} ${from.y + drop * 0.45 + fan} ${rail} ${land}`;
+  return `M${from.x} ${from.y} ${sweep}${braid(rail, [land, ...stops.filter(y => y > land), ...(end > stops.at(-1)! ? [end] : [])], swing * SWING)}`;
+}
+
+type ArticleProps = { project: Project; route?: Route; first: boolean; reached: number };
+
+function ProjectArticle({ project, route, first, reached }: ArticleProps) {
   const { slug, title, award, tag, year, summary, details, tech, url, liveUrl, downloadUrl } = project;
+  const active = reached - 1;
+  const chapters = details.map((d, i) => (
+    <div key={d.label} className="chapter" data-on={i === active || undefined}>
+      <h4>{d.label}</h4>
+      <p>{d.text}</p>
+    </div>
+  ));
 
   return (
     <article id={slug} className="project" aria-labelledby={`${slug}-title`}>
+      <svg className="project-threads" aria-hidden="true">
+        {route && (
+          <>
+            <Threads id={slug} paths={THREADS.map(t => routePath(route, t.swing, first))} />
+            {first && route.from.y < route.land && <Stop {...route.from} on />}
+            {route.stops.map((y, i) => <Stop key={i} x={route.rail} y={y} on={i < reached} />)}
+          </>
+        )}
+      </svg>
+
       <header className="project-head">
-        <h3 id={`${slug}-title`} data-reveal>
+        <h3 id={`${slug}-title`} data-reveal {...letterPull}>
           <a href={liveUrl ?? downloadUrl ?? url} target="_blank" rel="noopener noreferrer" aria-label={title}><Letters text={title} /></a>
         </h3>
         <p className="project-meta">{tag}, {year}</p>
@@ -17,37 +93,69 @@ function ProjectArticle({ project }: { project: Project }) {
 
       <div className="project-main">
         <Screenshots project={project} />
-        <div data-reveal className="rise">
-          {award && (
-            <p className="award">
-              <Trophy size={22} strokeWidth={2} aria-hidden="true" />
-              {award}
+        <div className="project-text">
+          <div data-reveal className="rise">
+            <p className="project-summary">{summary}</p>
+            {award && (
+              <p className="award">
+                <Trophy size={26} strokeWidth={1.75} aria-hidden="true" />
+                {award}
+              </p>
+            )}
+            <p className="project-links">
+              {liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">Open the site</a>}
+              {downloadUrl && <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download for Windows</a>}
+              <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} code on GitHub`}>Code on GitHub</a>
             </p>
-          )}
-          <p className="project-summary">{summary}</p>
-          <p className="project-links">
-            {liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">Open the site</a>}
-            {downloadUrl && <a href={downloadUrl} target="_blank" rel="noopener noreferrer">Download for Windows</a>}
-            <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${title} code on GitHub`}>Code on GitHub</a>
-          </p>
-          {details.map(d => (
-            <div key={d.label} className="detail">
-              <h4>{d.label}</h4>
-              <p>{d.text}</p>
-            </div>
-          ))}
-          <p className="project-tech">Built with {tech.join(", ")}</p>
+          </div>
+          {chapters.slice(0, -1)}
+          {/* As tall as the window, which keeps the window pinned until this paragraph has risen level with it. */}
+          <div className="project-last">
+            {chapters.at(-1)}
+            <p className="project-tech">Built with {tech.join(", ")}</p>
+          </div>
         </div>
       </div>
     </article>
   );
 }
 
+/** One set of threads runs through every project. Its light follows the reader and brightens the paragraph it has reached. */
 export function Projects({ projects }: { projects: readonly Project[] }) {
+  const ref = useRef<HTMLElement>(null);
+  const [routes, setRoutes] = useState<Route[]>([]);
+  const [reached, setReached] = useState<readonly number[]>([]);
+
+  useEffect(() => {
+    const section = ref.current;
+    if (!section) return;
+    const svgs = section.querySelectorAll<SVGSVGElement>(".project-threads");
+    let now: Route[] = [];
+    let tops: number[] = [];
+    let lastY = 0;
+
+    const paint = (y: number) => {
+      lastY = y;
+      now.forEach((r, i) => moveLight(svgs[i], r.from.y, y - tops[i], r.end));
+      const next = now.map((r, i) => r.stops.filter(s => s <= y - tops[i] + 1).length);
+      setReached(prev => (prev.length === next.length && prev.every((n, i) => n === next[i]) ? prev : next));
+    };
+    const measure = () => {
+      now = measureRoutes(section);
+      const top = section.getBoundingClientRect().top;
+      tops = Array.from(section.querySelectorAll(".project"), a => a.getBoundingClientRect().top - top);
+      setRoutes(now);
+      // The light's rectangles exist only after the first routes render.
+      requestAnimationFrame(() => paint(lastY));
+      return { start: 0, end: section.offsetHeight };
+    };
+    return followReader(section, measure, paint);
+  }, []);
+
   return (
-    <section id="projects" className="section section--projects">
+    <section id="projects" ref={ref} className="section section--projects">
       <h2 aria-label="Projects" data-reveal><Letters text="projects" /></h2>
-      {projects.map(p => <ProjectArticle key={p.slug} project={p} />)}
+      {projects.map((p, i) => <ProjectArticle key={p.slug} project={p} route={routes[i]} first={i === 0} reached={reached[i] ?? 0} />)}
     </section>
   );
 }

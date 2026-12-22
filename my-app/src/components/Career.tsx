@@ -1,128 +1,79 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Experience } from "../data";
 import { letterPull } from "../letterPull";
+import { THREADS, braid, followReader, moveLight } from "../threads";
 import { Letters } from "./Letters";
+import { Stop, Threads } from "./Threads";
 
-const THREADS = [
-  { color: "var(--thread-cisc)", swing: 1 },
-  { color: "var(--thread-math)", swing: -1 },
-  { color: "var(--thread-other)", swing: 0.4 },
-];
-const READING_LINE = 0.62; // how far down the screen the light sits
-const SPARK = 46;
+const WIDE = "(min-width: 1024px)"; // keep in step with portfolio.css
 
-type Shape = { width: number; stops: number[] };
+type Shape = { width: number; start: number; stops: number[] };
 
-/** A thread that swings out between jobs and meets the others at each one. */
-function braid({ width, stops }: Shape, swing: number) {
-  const x = width / 2;
-  let from = stops[0] ?? 0;
-  return stops.slice(1).reduce((d, y, i) => {
-    const side = x + swing * (i % 2 ? -1 : 1) * width * 0.5;
-    const bend = (y - from) * 0.36;
-    const next = `${d} C${side} ${from + bend} ${side} ${y - bend} ${x} ${y}`;
-    from = y;
-    return next;
-  }, `M${x} ${from}`);
+/** Text with its **marked** phrases brighter than the rest. */
+function Marked({ text }: { text: string }) {
+  return text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 }
 
-/** Jobs along braided threads. Light runs down the threads with the reader and switches each job on. */
+/** Jobs along the threads that come down from the projects. The light switches each job on. */
 export function Career({ jobs }: { jobs: readonly Experience[] }) {
   const listRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const litRef = useRef<SVGRectElement>(null);
-  const sparkRef = useRef<SVGRectElement>(null);
-  const [shape, setShape] = useState<Shape>({ width: 0, stops: [] });
+  const [shape, setShape] = useState<Shape>({ width: 0, start: 0, stops: [] });
   const [reached, setReached] = useState(0);
 
   useEffect(() => {
     const list = listRef.current;
     const svg = svgRef.current;
     if (!list || !svg) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let start = 0;
     let stops: number[] = [];
-    let raf = 0, y = 0, last = 0;
 
-    const paint = () => {
-      litRef.current?.setAttribute("height", String(Math.max(0, y)));
-      sparkRef.current?.setAttribute("y", String(y - SPARK));
+    const paint = (y: number) => {
+      moveLight(svg, start, y, stops.at(-1) ?? 0);
       setReached(stops.filter(s => s <= y + 1).length);
     };
-    const frame = (now: number) => {
-      const end = stops.at(-1) ?? 0;
-      const target = Math.min(end, Math.max(0, innerHeight * READING_LINE - list.getBoundingClientRect().top));
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      y += (target - y) * (1 - Math.exp(-dt * 6));
-      if (Math.abs(target - y) < 0.5) y = target;
-      paint();
-      raf = requestAnimationFrame(frame);
-    };
     const measure = () => {
-      stops = Array.from(list.querySelectorAll("h3"), title =>
-        title.offsetTop + parseFloat(getComputedStyle(title).lineHeight) / 2);
-      setShape({ width: svg.clientWidth, stops });
-      if (still) {
-        y = stops.at(-1) ?? 0;
-        paint();
-      }
+      const wide = window.matchMedia(WIDE).matches;
+      // Each stop sits beside the first line of its job: the role, or the dates where those come first.
+      stops = Array.from(list.querySelectorAll("article"), job => {
+        const line = job.querySelector(wide ? "h3" : ".job-period")!;
+        return job.offsetTop + parseFloat(getComputedStyle(line).lineHeight) / 2;
+      });
+      // The last project's rail is directly above this one, so the threads carry on from where the projects end.
+      const above = document.getElementById("projects");
+      start = above && wide
+        ? above.getBoundingClientRect().bottom - list.getBoundingClientRect().top
+        : stops[0] ?? 0;
+      setShape({ width: svg.clientWidth, start, stops });
+      return { start, end: stops.at(-1) ?? 0 };
     };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(list);
-    const io = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(raf);
-      if (!entry.isIntersecting || still) return;
-      last = performance.now();
-      raf = requestAnimationFrame(frame);
-    });
-    io.observe(list);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-    };
+    return followReader(list, measure, paint);
   }, []);
 
-  const end = shape.stops.at(-1) ?? 0;
-  const paths = THREADS.map(t => ({ ...t, d: braid(shape, t.swing) }));
+  const { width, start, stops } = shape;
+  const x = width / 2;
+  const line = start < (stops[0] ?? 0) ? [start, ...stops] : stops;
 
   return (
     <div ref={listRef} className="career">
-      <svg ref={svgRef} className="career-threads" height={end + 30} aria-hidden="true">
-        <defs>
-          <clipPath id="career-lit"><rect ref={litRef} x="-50%" width="200%" height="0" /></clipPath>
-          <clipPath id="career-spark"><rect ref={sparkRef} x="-50%" y={-SPARK} width="200%" height={SPARK} /></clipPath>
-        </defs>
-        {paths.map(p => <path key={p.color} d={p.d} stroke={p.color} className="thread" />)}
-        <g clipPath="url(#career-lit)">
-          {paths.map(p => <path key={p.color} d={p.d} stroke={p.color} className="thread thread--lit" />)}
-          {paths.map((p, i) => <path key={p.color} d={p.d} className="thread-pulse" style={{ "--i": i } as CSSProperties} />)}
-        </g>
-        {reached < shape.stops.length && (
-          <g clipPath="url(#career-spark)">
-            {paths.map(p => <path key={p.color} d={p.d} className="thread-head" />)}
-          </g>
-        )}
-        {shape.stops.map((y, i) => (
-          <g key={i} className="stop" data-on={i < reached || undefined} transform={`translate(${shape.width / 2} ${y})`}>
-            <circle className="stop-ring" r="7" />
-            <circle className="stop-dot" r="7" />
-          </g>
-        ))}
+      <svg ref={svgRef} className="career-threads" height={(stops.at(-1) ?? 0) + 30} aria-hidden="true">
+        <Threads id="career" paths={THREADS.map(t => (line.length ? `M${x} ${line[0]}${braid(x, line, t.swing * width * 0.24)}` : ""))} />
+        {stops.map((y, i) => <Stop key={i} x={x} y={y} on={i < reached} />)}
       </svg>
 
       {jobs.map((job, i) => (
         <article key={`${job.role}-${job.period}`} data-on={i < reached || undefined}>
+          <div data-reveal className="job-when rise">
+            <p className="job-period">{job.period}</p>
+            <p className="job-org">{job.org}</p>
+            <p className="job-place">{job.location}</p>
+          </div>
           <div>
             <h3 aria-label={job.role} data-reveal {...letterPull}><Letters text={job.role} /></h3>
-            <p className="row-org">{job.org}, {job.location}</p>
-            <p className="row-period">{job.period}</p>
+            <ul className="bullets" data-reveal>
+              {job.bullets.map((b, j) => <li key={b} style={{ "--i": j } as CSSProperties}><Marked text={b} /></li>)}
+            </ul>
           </div>
-          <ul className="bullets" data-reveal>
-            {job.bullets.map((b, j) => <li key={b} style={{ "--i": j } as CSSProperties}>{b}</li>)}
-          </ul>
         </article>
       ))}
     </div>

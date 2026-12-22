@@ -103,6 +103,7 @@ export const projects = [
       { src: "/projects/marnie-website.webp", alt: "Marnie's website with an Add to Discord button and a card showing that the bot is online", caption: "The website, with a live status card", fit: "contain" },
       { src: "/projects/marnie-dex.webp",    alt: "Marnie bot's !dex embed for Morpeko-Full-Belly with flavor text, types, abilities, base-stat bars and type matchups", caption: "!dex gives a full Pokédex entry", fit: "contain" },
       { src: "/projects/marnie-fun.webp",    alt: "Marnie bot's help embed listing fun and server commands like !wtp, !pick, !wc, !top and !muted", caption: "Part of the !help menu", fit: "contain" },
+      { src: "/projects/marnie-explain.webp", alt: "Marnie bot answering !explain in a 64 bit system, how big is a pointer? She says 8 bytes, then explains virtual addresses and 32-bit programs", caption: "!explain answers a question with AI", fit: "contain" },
       { src: "/projects/marnie-raichu.webp", alt: "Marnie bot replying to !shiny raichu alola with a shiny Alolan Raichu sprite", caption: "!shiny looks up sprites", fit: "contain" },
       { src: "/projects/marnie-weak.webp",   alt: "Marnie bot listing Abomasnow's weaknesses, resistances and immunities", caption: "!weak lists type matchups", fit: "contain" },
       { src: "/projects/marnie-typo.webp",   alt: "Marnie bot correcting the typo sliiimethrower to Flamethrower", caption: "A typo still finds the right move", fit: "contain" },
@@ -130,6 +131,7 @@ export const projects = [
       { src: "/projects/maple-question.webp",   alt: "Question 5b from fall 2020, asking for a Java expression that computes a fraction", caption: "A question from the fall 2020 final" },
       { src: "/projects/maple-solution.webp",   alt: "Solution to question 5b from fall 2020, with the Java expression below the question", caption: "The worked solution" },
       { src: "/projects/maple-visualizer.webp", alt: "Bubble sort visualizer partway through a run, comparing 10 and 7", caption: "Bubble sort, one step at a time" },
+      { src: "/projects/maple-printf.webp",     alt: "Printf playground rounding 2.675 to 2.68 and 0.5 to 1, with the spaces in the output drawn as dots", caption: "Printf runs in the browser, with every space visible" },
       { src: "/projects/maple-converter.webp",  alt: "Number converter turning hexadecimal 2F into decimal 47 in two steps", caption: "Number converter with every step" },
     ],
   },
@@ -140,6 +142,7 @@ export type Experience = {
   org: string;
   location: string;
   period: string;
+  /** Phrases between ** marks are shown brighter. */
   bullets: readonly string[];
 };
 
@@ -150,8 +153,8 @@ export const experience = [
     location: "Brooklyn, NY",
     period: "Sep 2025 – Present",
     bullets: [
-      "Tutor students across a wide range of computer science topics through one-on-one guidance and whiteboard demonstrations. Steer sessions toward conceptual thinking and problem-solving over rote memorization.",
-      "Provide technical support to multiple students daily, troubleshooting a variety of development tools such as Git and Eclipse. Resolve environment setup issues that keep students from compiling and running their code.",
+      "Tutor students across a wide range of computer science topics through one-on-one guidance and whiteboard demonstrations. Steer sessions toward **conceptual thinking and problem-solving** over rote memorization.",
+      "Provide **technical support to multiple students daily**, troubleshooting a variety of development tools such as Git and Eclipse. Resolve environment setup issues that keep students from compiling and running their code.",
     ],
   },
   {
@@ -160,9 +163,9 @@ export const experience = [
     location: "Brooklyn, NY",
     period: "Aug 2024 – May 2025",
     bullets: [
-      "Supported 60+ undergraduates across two Java courses by supplementing faculty instruction with hands-on lab assistance, improving student performance and course grades.",
-      "Led in-person and virtual study sessions, live coding and guiding students through Java programming problems. Remained available outside class and earned 99% positive end-of-semester evaluations.",
-      "Advised students on responsible LLM usage, emphasizing critical evaluation of AI output so it remains a tool rather than a crutch. Encouraged building fundamentals before leaning on AI tools.",
+      "Supported **60+ undergraduates across two Java courses** by supplementing faculty instruction with hands-on lab assistance, improving student performance and course grades.",
+      "Led in-person and virtual study sessions, live coding and guiding students through Java programming problems. Remained available outside class and earned **99% positive end-of-semester evaluations**.",
+      "Advised students on **responsible LLM usage**, emphasizing critical evaluation of AI output so it remains a tool rather than a crutch. Encouraged building fundamentals before leaning on AI tools.",
     ],
   },
   {
@@ -171,7 +174,7 @@ export const experience = [
     location: "Brooklyn, NY",
     period: "Aug 2024 – May 2025",
     bullets: [
-      "Mentored a cohort of STEM students, focusing on their academic success and personal well-being, as part of a CUNY initiative to raise graduation rates. Offered steady support through nightly online conversations and in-person sessions.",
+      "Mentored a cohort of STEM students, focusing on their academic success and personal well-being, as part of a **CUNY initiative to raise graduation rates**. Offered steady support through nightly online conversations and in-person sessions.",
     ],
   },
   {
@@ -180,10 +183,10 @@ export const experience = [
     location: "Whippany, NJ",
     period: "Jan 2023",
     bullets: [
-      "Developed a JavaScript static analysis algorithm alongside an agile team of four interns. Integrated it into Barclays' proprietary code editor, where it used regular expressions to detect erroneous function calls.",
-      "Reduced development time by automating the syntax validation step of the debugging process, freeing the team to focus on higher-priority work.",
-      "Shipped the enhancement within a one-month deadline despite delayed equipment and onboarding. Learned the required tools independently, assisted teammates, and communicated progress in daily standups.",
-      "Presented the project's purpose, scope, implementation, and potential use cases to an audience of Barclays developers at the internship's conclusion.",
+      "Developed a **JavaScript static analysis algorithm** alongside an agile team of four interns. Integrated it into Barclays' proprietary code editor, where it used regular expressions to detect erroneous function calls.",
+      "Reduced development time by **automating the syntax validation step** of the debugging process, freeing the team to focus on higher-priority work.",
+      "Shipped the enhancement within a **one-month deadline** despite delayed equipment and onboarding. Learned the required tools independently, assisted teammates, and communicated progress in daily standups.",
+      "Presented the project's purpose, scope, implementation, and potential use cases to **an audience of Barclays developers** at the internship's conclusion.",
     ],
   },
 ] as const satisfies readonly Experience[];
