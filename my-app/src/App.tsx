@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import "@fontsource/young-serif/latin-400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "./styles/portfolio.css";
@@ -8,6 +7,7 @@ import { letterPull } from "./letterPull";
 import { Letters } from "./components/Letters";
 import { CourseGraph } from "./components/CourseGraph";
 import { Career } from "./components/Career";
+import { Contact } from "./components/Contact";
 import { Education } from "./components/Education";
 import { Skills } from "./components/Skills";
 import { Projects } from "./components/Projects";
@@ -74,45 +74,11 @@ function SkillsSection() {
   );
 }
 
-function Contact() {
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(t);
-  }, [copied]);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-    } catch {
-      window.location.href = `mailto:${email}`;
-    }
-  };
-
-  return (
-    <footer id="contact" className="contact">
-      <h2 aria-label="Let’s work together" data-reveal {...letterPull}><Letters text="let’s work together" /></h2>
-      <div className="contact-email">
-        <a href={`mailto:${email}`}>{email}</a>
-        <button type="button" onClick={copy}>
-          <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
-        </button>
-      </div>
-      <div className="contact-bottom">
-        <span>Shawn Anthony Evans, 2026</span>
-        <p className="hero-links"><ProfileLinks /></p>
-      </div>
-    </footer>
-  );
-}
-
 export default function App() {
   useReveal();
   return (
     <div id="top">
+      <a href="#projects" className="skip">Skip to projects</a>
       <Nav />
       <Hero />
       <main>

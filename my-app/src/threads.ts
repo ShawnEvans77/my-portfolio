@@ -1,12 +1,24 @@
-/** Threads shared by the projects and experience sections, in the course map's colors. */
+/** Three threads run the length of the page, in the course map's colors. */
 export const THREADS = [
   { color: "var(--thread-cisc)", swing: 1 },
   { color: "var(--thread-math)", swing: -1 },
   { color: "var(--thread-other)", swing: 0.4 },
 ] as const;
 
+/** Screens this wide have room for the threads between the columns. Keep in step with portfolio.css. */
+export const WIDE = "(min-width: 1024px)";
+
+/** How far the course map's first and last courses sit from its edges. The threads leave from the last one. */
+export const MAP_PAD = 14;
+
+export type Point = { x: number; y: number };
+
 const SPARK = 110; // px of bright thread at the front of the light
 const READING_LINE = 0.62; // how far down the screen the light sits
+
+export const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ── Paths ── */
 
 /** Side-to-side curves down one vertical line, crossing at every stop. Continues a path that already ends at the first stop. */
 export function braid(x: number, stops: readonly number[], swing: number) {
@@ -18,69 +30,118 @@ export function braid(x: number, stops: readonly number[], swing: number) {
   }).join("");
 }
 
-/**
- * Runs a light down an element as the reader scrolls. `measure` returns where the light may travel,
- * in px from the top of the element, and `paint` draws it. Returns a cleanup function.
- */
-export function followReader(
-  el: HTMLElement,
-  measure: () => { start: number; end: number },
-  paint: (y: number) => void,
-) {
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let start = 0, end = 0, y = -Infinity, last = 0, raf = 0;
+/** Crosses from one vertical line to another, with the threads fanned apart in the middle. */
+export function sweep(from: Point, to: Point, swing: number) {
+  const drop = to.y - from.y;
+  const fan = swing * drop * 0.2;
+  return ` C${from.x} ${from.y + drop * 0.55 + fan} ${to.x} ${from.y + drop * 0.45 + fan} ${to.x} ${to.y}`;
+}
 
-  const target = () => Math.min(end, Math.max(start, innerHeight * READING_LINE - el.getBoundingClientRect().top));
-  const frame = (now: number) => {
-    const to = target();
-    const from = y;
-    const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
-    last = now;
-    // After a jump from the nav the light starts nearby and doesn't cross the whole page.
-    if (Math.abs(to - y) > innerHeight) y = to - Math.sign(to - y) * innerHeight * 0.5;
-    y += (to - y) * (1 - Math.exp(-dt * 7));
-    if (Math.abs(to - y) < 0.5) y = to;
-    if (y !== from) paint(y);
-    raf = requestAnimationFrame(frame);
-  };
-  const remeasure = () => {
-    ({ start, end } = measure());
-    y = still ? target() : Math.min(end, Math.max(start, y));
-    paint(y);
-  };
+/** Crossings every few hundred px, so a long run keeps braiding. Leaves out `from` and includes `to`. */
+export function crossings(from: number, to: number, every = 380) {
+  const n = Math.max(1, Math.round((to - from) / every));
+  return Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 1)) / n);
+}
 
-  remeasure();
-  const ro = new ResizeObserver(remeasure);
-  ro.observe(el);
-  document.fonts.ready.then(() => { if (el.isConnected) remeasure(); });
-  const io = new IntersectionObserver(([entry]) => {
-    cancelAnimationFrame(raf);
-    if (!entry.isIntersecting || still) return;
+/** The point beside a section's heading where the threads tie on, in px from the top left of the window. */
+export function besideHeading(section: Element): Point {
+  const word = section.querySelector("h2 .word")!.getBoundingClientRect();
+  return { x: word.right + 28, y: word.top + word.height * 0.56 };
+}
+
+/* ── The light ── */
+
+type Follower = { el: Element; top: number; measure: () => void; paint: (y: number) => void };
+
+/** One light travels the whole page, so it passes from one section's threads to the next without a jump. */
+const followers = new Set<Follower>();
+let light = 0; // px from the top of the page
+let last = 0;
+let raf = 0;
+let observer: ResizeObserver | undefined;
+
+/** The light keeps to a line across the screen, which slides to the bottom as the page runs out. */
+function target() {
+  const left = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY);
+  const line = 1 - (1 - READING_LINE) * Math.min(1, left / innerHeight);
+  return scrollY + innerHeight * line;
+}
+
+const paintAll = () => followers.forEach(f => f.paint(light - f.top));
+
+function frame(now: number) {
+  const to = target();
+  const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
+  last = now;
+  // After a jump from the nav the light starts nearby and doesn't cross the whole page.
+  if (Math.abs(to - light) > innerHeight) light = to - Math.sign(to - light) * innerHeight * 0.5;
+  light += (to - light) * (1 - Math.exp(-dt * 7));
+  if (Math.abs(to - light) < 0.5) light = to;
+  paintAll();
+  raf = light === to ? 0 : requestAnimationFrame(frame);
+}
+
+function wake() {
+  // Without motion the light still marks the reader's place, but it moves only with the scroll.
+  if (prefersStill()) {
+    light = target();
+    paintAll();
+  } else if (!raf) {
     last = performance.now();
     raf = requestAnimationFrame(frame);
+  }
+}
+
+function remeasure() {
+  followers.forEach(f => {
+    f.measure();
+    f.top = f.el.getBoundingClientRect().top + scrollY;
   });
-  io.observe(el);
-  // Without motion the light still marks the reader's place, but it moves only with the scroll.
-  const onScroll = () => { y = target(); paint(y); };
-  if (still) window.addEventListener("scroll", onScroll, { passive: true });
+  // Newly measured threads are on the page only after React renders them.
+  requestAnimationFrame(paintAll);
+  wake();
+}
+
+/**
+ * Tells a section where the light is as the reader scrolls. `measure` runs whenever the layout changes,
+ * and `paint` gets the light's distance from the top of the element. Returns a cleanup function.
+ */
+export function followLight(el: Element, measure: () => void, paint: (y: number) => void) {
+  const follower: Follower = { el, top: 0, measure, paint };
+  followers.add(follower);
+  if (!observer) {
+    observer = new ResizeObserver(remeasure);
+    observer.observe(document.body);
+    window.addEventListener("scroll", wake, { passive: true });
+    document.fonts.ready.then(() => { if (observer) remeasure(); });
+  }
+  observer.observe(el);
 
   return () => {
+    followers.delete(follower);
+    observer?.unobserve(el);
+    if (followers.size) return;
+    observer?.disconnect();
+    observer = undefined;
+    window.removeEventListener("scroll", wake);
     cancelAnimationFrame(raf);
-    ro.disconnect();
-    io.disconnect();
-    window.removeEventListener("scroll", onScroll);
+    raf = 0;
   };
 }
+
+const set = (el: Element | null, name: string, value: number) => {
+  const next = value.toFixed(1);
+  if (el && el.getAttribute(name) !== next) el.setAttribute(name, next);
+};
 
 /** Lights an svg's <Threads> from `top` down to `y`, with a bright front that runs out past `end`. */
 export function moveLight(svg: SVGSVGElement, top: number, y: number, end: number) {
   const at = Math.min(end, Math.max(top, y));
   const lit = svg.querySelector("[data-lit]");
-  lit?.setAttribute("y", String(top - 4));
-  lit?.setAttribute("height", String(at === top ? 0 : at - top + 4));
-  // The light follows the reader into the next set of threads, so each set keeps drawing its own part of it.
-  const front = y >= end + SPARK ? end + SPARK * 2 : y;
+  set(lit, "y", top - 4);
+  set(lit, "height", at === top ? 0 : at - top + 4);
+  const front = Math.min(end + SPARK * 2, Math.max(top - SPARK, y));
   const spark = svg.querySelector("[data-spark]");
-  spark?.setAttribute("y1", String(front - SPARK * 0.7));
-  spark?.setAttribute("y2", String(front + SPARK * 0.3));
+  set(spark, "y1", front - SPARK * 0.7);
+  set(spark, "y2", front + SPARK * 0.3);
 }

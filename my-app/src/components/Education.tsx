@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { activities, courses, education } from "../data";
 import { letterPull } from "../letterPull";
 import { Letters } from "./Letters";
+import { Trunk } from "./Trunk";
 
 const COUNT_MS = 1600;
 
@@ -95,6 +96,7 @@ export function Education() {
 
   return (
     <div className="edu">
+      <Trunk />
       <div className="edu-school">
         <h3 aria-label={education.school} data-reveal {...letterPull}><Letters text={education.school} /></h3>
         <p className="row-org">{education.degree}</p>

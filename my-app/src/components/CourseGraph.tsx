@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import courses from "../courseGraph.json";
+import { MAP_PAD } from "../threads";
 
 type Course = { x: number; y: number; vx: number; vy: number; homeX: number; homeY: number; glow: number };
 type Edge = { from: number; to: number; color: ThreadColor; glow: number; grow: number };
@@ -55,6 +56,9 @@ const columns = (() => {
   }
   return cols;
 })();
+
+/** The page's threads are tied to the course at the end of the map, so it never drifts. */
+const LAST = columns.at(-1)![0];
 
 // Courses shown in turn while nobody is pointing: the ones with a long road in and out.
 const tour = courses
@@ -144,7 +148,7 @@ export function CourseGraph() {
       tall = w < 600; // phones read it top to bottom
       const main = tall ? h : w;
       const cross = tall ? w : h;
-      const pad = 14;
+      const pad = MAP_PAD;
       columns.forEach((col, l) => col.forEach((i, k) => {
         const t = (k + 0.5) / col.length;
         const spread = Math.min(1, 0.35 + col.length / 14); // short columns stay near the middle
@@ -167,9 +171,10 @@ export function CourseGraph() {
     const move = (now: number, dt: number) => {
       nodes.forEach((n, i) => {
         if (now - introStart < courses[i].level * 110 + (i % 9) * 22) return;
-        let tx = n.homeX + Math.sin(now * 0.0007 + i * 1.7) * 2.5;
-        let ty = n.homeY + Math.cos(now * 0.0009 + i * 2.3) * 2.5;
-        if (pointer) {
+        const drift = i === LAST ? 0 : 2.5;
+        let tx = n.homeX + Math.sin(now * 0.0007 + i * 1.7) * drift;
+        let ty = n.homeY + Math.cos(now * 0.0009 + i * 2.3) * drift;
+        if (pointer && i !== LAST) {
           const dx = n.homeX - pointer.x, dy = n.homeY - pointer.y;
           const d = Math.hypot(dx, dy);
           if (d < LENS) {
@@ -351,13 +356,14 @@ export function CourseGraph() {
     const onClick = (e: MouseEvent) => {
       if (reduced) return;
       const at = toLocal(e);
-      for (const n of nodes) {
+      nodes.forEach((n, i) => {
+        if (i === LAST) return;
         const dx = n.x - at.x, dy = n.y - at.y;
         const d = Math.hypot(dx, dy) || 1;
         const force = 900 * Math.exp(-d / 170);
         n.vx += (dx / d) * force;
         n.vy += (dy / d) * force;
-      }
+      });
       rings.push({ ...at, start: performance.now(), size: 220 });
     };
 

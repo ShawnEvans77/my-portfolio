@@ -10,6 +10,7 @@
   --body: "Hanken Grotesk Variable", system-ui, sans-serif;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
 
   --gutter: clamp(20px, 4.5vw, 72px);
   --nav-h: 56px;
@@ -30,6 +31,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 24px);
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line) var(--ink);
 }
 
 body {
@@ -42,6 +44,7 @@ body {
 img { display: block; max-width: 100%; }
 ul { list-style: none; padding: 0; }
 dd { margin: 0; }
+a, button { touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; }
@@ -53,6 +56,9 @@ p, li, dd { text-wrap: pretty; }
 /* ── Nav, hero, contact ── */
 
 .nav, .hero, .contact { padding-inline: var(--gutter); }
+
+.skip { position: fixed; top: 12px; left: var(--gutter); z-index: 20; padding: 8px 16px; background: var(--gold); color: var(--ink); font-weight: 600; border-radius: 4px; }
+.skip:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 .nav {
   position: sticky;
@@ -117,10 +123,24 @@ p, li, dd { text-wrap: pretty; }
 .graph strong { display: block; font: 400 1.375rem/1.3 var(--display); }
 .graph figcaption p { max-width: 62ch; margin-top: 4px; color: var(--text-soft); line-height: 1.45; }
 
-.contact { border-top: 1px solid var(--line); padding-block: clamp(88px, 10vw, 184px) 40px; }
+.contact { position: relative; border-top: 1px solid var(--line); padding-block: clamp(88px, 10vw, 184px) 40px; }
 .contact h2 { font-size: clamp(2.75rem, 9.5vw, 9rem); line-height: 1; letter-spacing: -0.03em; margin-left: -0.03em; }
+.contact h2, .contact-email, .contact-bottom { position: relative; }
+/* The threads are drawn twice: behind the letters, and again in front of every other one. */
+.cloth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .contact-email { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: clamp(40px, 5vw, 80px); }
-.contact-email a { font-size: clamp(1.125rem, 2.4vw, 1.75rem); font-weight: 600; text-decoration-color: var(--gold); }
+.contact-email a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-bottom: 4px;
+  font-size: clamp(1.125rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 2px no-repeat;
+  transition: color 400ms;
+}
+.contact-email[data-on] a { color: var(--gold); animation: redraw-title 900ms var(--ease); }
+.contact-stop { position: absolute; left: -36px; top: calc(50% - 8px); overflow: visible; }
 .contact-email button {
   min-width: 124px;
   padding: 10px 16px;
@@ -204,11 +224,38 @@ main {
 
 .chapter { margin-top: clamp(40px, 6vh, 64px); max-width: 68ch; }
 .rise + .chapter { margin-top: clamp(56px, 8vh, 88px); }
-.chapter h4 { font: 400 clamp(1.5rem, 1.9vw, 2rem)/1.25 var(--display); transition: color 500ms; }
+.chapter h4 { overflow-wrap: anywhere; font: 400 clamp(1.5rem, 1.9vw, 2rem)/1.25 var(--display); transition: color 500ms; }
 .chapter p { margin-top: 12px; color: var(--text-soft); transition: color 500ms; }
 .chapter[data-on] h4 { color: var(--gold); }
 .chapter[data-on] p { color: var(--text); }
 .project-tech { margin-top: clamp(40px, 6vh, 64px); max-width: 68ch; color: var(--text-soft); }
+
+/* Large screenshots after each project. A single one fills the page, and a pair hangs on either side of the threads. */
+
+.hangings { position: relative; margin-top: clamp(72px, 8vw, 144px); }
+.hangings:not(.hangings--pair) .hung { width: min(100%, calc((100svh - 200px) * var(--ratio))); margin-inline: auto; }
+.hung-stage { display: block; position: relative; isolation: isolate; width: 100%; overflow: hidden; cursor: zoom-in; }
+.hung-stage[data-flips] { cursor: pointer; }
+.hung-stage:focus-visible { outline-offset: -3px; }
+.hung-stage img { width: 100%; height: 100%; object-fit: cover; }
+.hung-under { position: absolute; inset: 0; }
+.hung-picture:not([data-woven]) { opacity: 0; }
+.hung figcaption { max-width: 68ch; margin-top: 20px; }
+.hung-flip { display: block; padding-block: 8px; color: var(--gold); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.hung-flip:hover { color: var(--text); }
+
+/* Every other strip of the picture comes from the left, and the rest come from the right. */
+.weave { position: absolute; inset: 0; z-index: 2; }
+.weft { position: absolute; inset: 0; mask-size: 100% 16.667%; }
+.weft img { width: 100%; height: 100%; object-fit: inherit; }
+.shot-stage .weft img { position: static; object-fit: contain; opacity: 1; }
+.weft--left { mask-image: linear-gradient(#000 51%, transparent 51%); clip-path: inset(0 100% 0 0); }
+.weft--right { mask-image: linear-gradient(transparent 49%, #000 49%); clip-path: inset(0 0 0 100%); }
+.shot-stage .weft, .hung[data-in] .weft { animation: weave-left 620ms var(--ease-move) forwards; }
+.shot-stage .weft--right, .hung[data-in] .weft--right { animation: weave-right 620ms var(--ease-move) 60ms forwards; }
+.hung[data-in] .weft { animation-duration: 1100ms; animation-delay: 150ms; }
+.hung[data-in] .weft--right { animation-delay: 230ms; }
+.hung-stage[data-flips] .hung-under ~ .weave .weft { animation-duration: 620ms; animation-delay: 0ms; }
 
 /* Screenshots */
 
@@ -226,9 +273,8 @@ main {
 .window--small .window-dots { gap: 5px; }
 .window--small .window-dots i { width: 7px; height: 7px; }
 
-/* Screenshots fade into each other. The old one waits for the new one to cover it, so the frame never shows through. */
-.shot-stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 300ms ease 180ms; }
-.shot-stage img[data-shown] { z-index: 1; opacity: 1; transition: opacity 320ms ease; }
+.shot-stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.shot-stage img[data-shown] { opacity: 1; }
 
 .shots { position: sticky; top: calc(var(--nav-h) + 24px); }
 .shot-stage { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; cursor: zoom-in; }
@@ -251,14 +297,20 @@ main {
   border: 0;
   background: var(--ink);
   color: var(--text);
+  overscroll-behavior: contain;
 }
 .lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; justify-items: center; }
-.lightbox > img { max-width: 100%; max-height: 100%; align-self: center; object-fit: contain; }
+.lightbox > img { view-transition-name: shot; max-width: 100%; max-height: 100%; align-self: center; object-fit: contain; }
 .lightbox-bar { display: flex; align-items: center; gap: 4px; width: 100%; max-width: 1400px; }
 .lightbox-bar p { flex: 1; line-height: 1.35; }
 .lightbox-bar button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 4px; }
 .lightbox-bar button:hover { background: var(--ink-raised); color: var(--gold); }
 body:has(.lightbox[open]) { overflow: hidden; }
+
+/* A clicked screenshot grows into its full size and shrinks back when closed. */
+::view-transition-group(shot) { animation-duration: 420ms; animation-timing-function: var(--ease-move); }
+::view-transition-old(shot), ::view-transition-new(shot) { height: 100%; object-fit: contain; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
 
 /* Threads */
 
@@ -285,13 +337,17 @@ body:has(.lightbox[open]) { overflow: hidden; }
 .job-place { color: var(--text-soft); }
 .bullets { display: grid; gap: 20px; margin-top: 28px; color: var(--text-soft); font-size: 1.125rem; }
 .bullets li { max-width: 64ch; }
-.bullets strong { color: var(--text); font-weight: 600; }
+.bullets strong { color: var(--text); font-weight: 600; transition: color 600ms; }
+.bullets li[data-on] strong { color: var(--gold); }
 
 /* The fan fills the space between the college and a larger list. */
 .edu { --gap: clamp(200px, 27vw, 560px); position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--gap); align-items: center; }
 .edu h3 { font-size: clamp(1.875rem, 3vw, 3.25rem); line-height: 1.2; margin-bottom: 16px; }
 .edu .row-period { margin-top: 4px; color: var(--text-soft); }
 
+.trunk { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; animation: pop 900ms 1700ms backwards; }
+
+.edu-school { position: relative; }
 .edu-list { position: relative; }
 .edu-threads { position: absolute; top: 0; left: calc(var(--gap) * -1); width: var(--gap); height: 100%; overflow: visible; pointer-events: none; }
 .edu-threads path { fill: none; stroke-linecap: round; }
@@ -312,6 +368,8 @@ body:has(.lightbox[open]) { overflow: hidden; }
 
 /* Skills hang from strings that can be plucked. */
 
+.skills { position: relative; }
+.skills-threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .skill { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 48px; padding-block: clamp(44px, 4vw, 72px); }
 .skill dt { font-size: 1.125rem; line-height: 1.4; padding-top: 0.5em; color: var(--thread); }
 .skill ul { display: flex; flex-wrap: wrap; gap: 12px clamp(24px, 2.6vw, 48px); }
@@ -330,6 +388,9 @@ body:has(.lightbox[open]) { overflow: hidden; }
 @keyframes rise-letter { from { transform: translateY(125%) rotate(8deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes rise-small { from { opacity: 0; transform: translateY(8px); } }
+@keyframes drift { from { transform: translateY(var(--drift, 28px)); } to { transform: translateY(calc(var(--drift, 28px) * -1)); } }
+@keyframes weave-left { to { clip-path: inset(0); } }
+@keyframes weave-right { to { clip-path: inset(0); } }
 @keyframes draw { from { scale: 0 1; } }
 @keyframes redraw { from { background-size: 0 1px; } }
 @keyframes redraw-title { from { background-size: 0 2px; } }
@@ -370,9 +431,27 @@ body:has(.lightbox[open]) { overflow: hidden; }
 .shots:not([data-in]) { opacity: 0; }
 .shots[data-in] .window { animation: rise 800ms var(--ease) backwards; }
 .shots[data-in] .shot-thumbs { animation: rise 800ms var(--ease) 100ms backwards; }
-.lightbox[open] { animation: rise 350ms var(--ease); }
+.hung:not([data-in]) .window { opacity: 0; }
+.hung[data-in] .window { animation: rise 900ms var(--ease) backwards; }
 
-/* ── Smaller screens ── */
+/* The large screenshots drift a little against the scroll. */
+@supports (animation-timeline: view()) {
+  .hung { animation: drift linear both; animation-timeline: view(); }
+  .hangings--pair .hung:nth-child(even) { --drift: 56px; }
+}
+
+/* ── Wider and smaller screens ── */
+
+@media (min-width: 1024px) {
+  .hangings--pair { display: grid; grid-template-columns: minmax(0, var(--shot-w)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
+  .project:nth-of-type(even) .hangings--pair { grid-template-columns: minmax(0, 1fr) minmax(0, var(--shot-w)); }
+  .hangings--pair .hung:nth-child(even) { margin-top: clamp(80px, 9vw, 168px); }
+  /* Keeps the caption clear of the threads, which come out below the window. */
+  .project:nth-of-type(even) .hangings:not(.hangings--pair) figcaption { max-width: calc(100% - var(--shot-w) - var(--gap)); }
+  /* The dates stay beside a job while its paragraphs scroll past. */
+  .job-when { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; }
+  .skill ul { padding-right: 32px; }
+}
 
 @media (max-width: 1023px) {
   .project, .section--projects h2 + .project { padding-top: 0; }
@@ -386,6 +465,10 @@ body:has(.lightbox[open]) { overflow: hidden; }
   .career { padding-left: 48px; }
   .career article { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
   .career-threads { left: 0; width: 32px; }
+  .hangings { margin-top: 64px; }
+  .hangings--pair { display: grid; gap: 56px; }
+  .contact-email { padding-left: 32px; }
+  .contact-stop { left: 0; }
   .job-period { padding-top: 0; }
 }
 
@@ -400,8 +483,11 @@ body:has(.lightbox[open]) { overflow: hidden; }
 @media (max-width: 600px) {
   .nav { font-size: 0.9375rem; }
   .nav-name { display: none; }
-  .nav-links { flex: 1; justify-content: space-between; gap: 8px; }
+  .nav-links { flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
   .graph-map { height: 460px; }
+  .shot-thumbs { grid-auto-flow: row; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .contact h2 { font-size: calc((100vw - 2 * var(--gutter)) * 0.204); line-height: 1.05; }
+  .contact-stop { top: 8px; }
   .graph figcaption { min-height: 11em; }
   .hero h1 { font-size: 24cqi; line-height: 0.9; white-space: normal; }
 }
@@ -414,4 +500,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .letter { translate: none; }
+  .weave { display: none; }
+  .hung-picture:not([data-woven]) { opacity: 1; }
 }
