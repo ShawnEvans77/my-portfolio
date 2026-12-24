@@ -7,11 +7,14 @@ export const letterPull = {
   onPointerMove(e: PointerEvent<HTMLElement>) {
     if (e.pointerType !== "mouse") return;
     const reach = parseFloat(getComputedStyle(e.currentTarget).fontSize) * REACH;
-    for (const el of e.currentTarget.querySelectorAll<HTMLElement>(".letter")) {
+    const letters = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(".letter"));
+    // Every position is read before any letter changes, so the browser works out the layout once and not once per letter.
+    const pulls = letters.map(el => {
       const r = el.getBoundingClientRect();
       const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-      el.style.setProperty("--pull", Math.max(0, 1 - d / reach).toFixed(3));
-    }
+      return Math.max(0, 1 - d / reach).toFixed(3);
+    });
+    letters.forEach((el, i) => el.style.setProperty("--pull", pulls[i]));
   },
   onPointerLeave(e: PointerEvent<HTMLElement>) {
     for (const el of e.currentTarget.querySelectorAll<HTMLElement>(".letter")) el.style.setProperty("--pull", "0");

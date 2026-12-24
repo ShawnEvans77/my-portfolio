@@ -18,5 +18,6 @@ export function morph(picture: HTMLElement | null, opening: boolean, update: () 
     picture.style.viewTransitionName = opening ? "" : "shot";
     flushSync(update);
   });
+  transition.ready.catch(() => {}); // turning a phone or resizing the window skips the animation
   transition.finished.finally(() => { picture.style.viewTransitionName = ""; });
 }

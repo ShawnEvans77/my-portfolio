@@ -1,12 +1,11 @@
 // ── Content ──────────────────────────────────────────────────────────────────
-// All portfolio wording lives here; edit text in this file only.
+// The wording lives here, apart from link and button labels, the contact heading and the footer line,
+// which are in App.tsx, Projects.tsx and Contact.tsx.
 
 export type Shot = {
   src: string;
   alt: string;
   caption: string;
-  /** "contain" letterboxes wide/short shots instead of cropping them. */
-  fit?: "cover" | "contain";
 };
 
 /** A large screenshot below a project’s text, in its own window. */
@@ -15,9 +14,9 @@ export type Hanging = Shot & {
   height: number;
   /** Name in the window’s title bar. */
   label: string;
-  /** For a picture that starts hidden: what to show until it is revealed. */
-  hidden?: { src: string; alt: string };
 };
+
+type Detail = { label: string; text: string };
 
 export type Project = {
   slug: string;
@@ -28,7 +27,7 @@ export type Project = {
   /** What the project is and what it does, in one or two short sentences. */
   summary: string;
   /** Three or four short paragraphs, one topic each. */
-  details: readonly { label: string; text: string }[];
+  details: readonly [Detail, ...Detail[]];
   url: string;
   liveUrl?: string;
   downloadUrl?: string;
@@ -38,11 +37,15 @@ export type Project = {
   windowLabel: string;
   /** Background behind letterboxed screenshots, matched to the app’s own UI. */
   frameBg: string;
-  shots: readonly Shot[];
-  /** One screenshot fills the page. Two hang on either side of the threads, narrow column and wide column in page order. */
-  hangings: readonly Hanging[];
+  shots: readonly [Shot, ...Shot[]];
+  /** One fills the page. Two hang on either side of the threads: the wide one is first in odd projects and second in even ones. */
+  hangings: readonly [] | readonly [Hanging] | readonly [Hanging, Hanging];
 };
 
+/**
+ * Odd projects have their screenshots on the left and even ones on the right. The threads run further left in even
+ * places, so a long name like Future-Study only fits in an odd one. The dev server logs an error when a name is too long.
+ */
 export const projects = [
   {
     slug: "future-study",
@@ -69,7 +72,7 @@ export const projects = [
       { src: "/projects/futurestudy-map-dark.webp",          alt: "Future-Study course map in dark mode", caption: "Dark mode" },
     ],
     hangings: [
-      { src: "/projects/futurestudy-progress.webp", width: 2600, height: 1427, label: "futurestudy", alt: "Degree map in dark mode with eight courses finished in green, two marked now, and locks on the courses that aren’t open yet", caption: "The degree map partway through, in dark mode. Finished courses are green, and a lock means something is still missing." },
+      { src: "/projects/futurestudy-discover.webp", width: 2880, height: 1800, label: "futurestudy", alt: "Discover page asking What do you want to learn? above a large text box, with suggestions like machine learning and video games", caption: "Discover asks what you want to learn, then matches it to computer science courses" },
     ],
   },
   {
@@ -119,17 +122,17 @@ export const projects = [
     windowLabel: "marnie bot",
     frameBg: "#1a1a1e",
     shots: [
-      { src: "/projects/marnie-website.webp", alt: "Marnie’s website with an Add to Discord button and a card showing that the bot is online", caption: "The website, with a live status card", fit: "contain" },
-      { src: "/projects/marnie-dex.webp",    alt: "Marnie bot’s !dex embed for Morpeko-Full-Belly with flavor text, types, abilities, base-stat bars and type matchups", caption: "!dex gives a full Pokédex entry", fit: "contain" },
-      { src: "/projects/marnie-fun.webp",    alt: "Marnie bot’s help embed listing fun and server commands like !wtp, !pick, !wc, !top and !muted", caption: "Part of the !help menu", fit: "contain" },
-      { src: "/projects/marnie-explain.webp", alt: "Marnie bot answering !explain in a 64 bit system, how big is a pointer? She says 8 bytes, then explains virtual addresses and 32-bit programs", caption: "!explain answers a question with AI", fit: "contain" },
-      { src: "/projects/marnie-raichu.webp", alt: "Marnie bot replying to !shiny raichu alola with a shiny Alolan Raichu sprite", caption: "!shiny looks up sprites", fit: "contain" },
-      { src: "/projects/marnie-weak.webp",   alt: "Marnie bot listing Abomasnow’s weaknesses, resistances and immunities", caption: "!weak lists type matchups", fit: "contain" },
-      { src: "/projects/marnie-typo.webp",   alt: "Marnie bot correcting the typo sliiimethrower to Flamethrower", caption: "A typo still finds the right move", fit: "contain" },
+      { src: "/projects/marnie-website.webp", alt: "Marnie’s website with an Add to Discord button and a card showing that the bot is online", caption: "The website, with a live status card" },
+      { src: "/projects/marnie-dex.webp",    alt: "Marnie bot’s !dex embed for Morpeko-Full-Belly with flavor text, types, abilities, base-stat bars and type matchups", caption: "!dex gives a full Pokédex entry" },
+      { src: "/projects/marnie-fun.webp",    alt: "Marnie bot’s help embed listing fun and server commands like !wtp, !pick, !wc, !top and !muted", caption: "Part of the !help menu" },
+      { src: "/projects/marnie-explain.webp", alt: "Marnie bot answering !explain in a 64 bit system, how big is a pointer? She says 8 bytes, then explains virtual addresses and 32-bit programs", caption: "!explain answers a question with AI" },
+      { src: "/projects/marnie-raichu.webp", alt: "Marnie bot replying to !shiny raichu alola with a shiny Alolan Raichu sprite", caption: "!shiny looks up sprites" },
+      { src: "/projects/marnie-weak.webp",   alt: "Marnie bot listing Abomasnow’s weaknesses, resistances and immunities", caption: "!weak lists type matchups" },
+      { src: "/projects/marnie-typo.webp",   alt: "Marnie bot correcting the typo sliiimethrower to Flamethrower", caption: "A typo still finds the right move" },
     ],
     hangings: [
-      { src: "/projects/marnie-repl.webp", width: 1444, height: 1150, label: "marnie’s repl", alt: "Marnie’s terminal version answering dex morpeko with a pixel drawing of Morpeko, its stats as bars and its type matchups", caption: "I test Marnie in a terminal version that runs her real commands and draws each sprite out of colored text blocks" },
-      { src: "/projects/marnie-wtp.webp", width: 512, height: 512, label: "marnie bot", alt: "Toxicroak in full color on a pink background", caption: "!wtp starts a round of Who’s That Pokémon", hidden: { src: "/projects/marnie-wtp-hidden.webp", alt: "The black silhouette of a Pokémon on a pink background" } },
+      { src: "/projects/marnie-repl.webp", width: 1276, height: 798, label: "marnie’s repl", alt: "Marnie’s terminal version greeting the user with a pixel mascot, and a list of matching names open under dex mor", caption: "Marnie has a REPL version for testing her commands without Discord. It runs the bot’s real code and suggests Pokémon, moves and items as you type." },
+      { src: "/projects/marnie-sprite.webp", width: 1030, height: 938, label: "marnie’s repl", alt: "Marnie’s terminal version answering sprite pikachu with a large pixel drawing of Pikachu", caption: "Ask for Pikachu, and Marnie’s sprite command draws it right in the terminal" },
     ],
   },
   {
@@ -225,10 +228,14 @@ export const skills = [
   { label: "Tools", items: ["Git", "Docker", "SQLite", "MongoDB", "Render", "Vercel", "REST APIs", "Microsoft Office", "Google Suite"] },
 ] as const;
 
+/** The subject picks the color, the same one the course map uses. */
 export const courses = [
-  "Data Structures", "Calculus", "Operating Systems", "Databases",
-  "Theoretical Computer Science",
-] as const;
+  { name: "Data Structures", subject: "cisc" },
+  { name: "Calculus", subject: "math" },
+  { name: "Operating Systems", subject: "cisc" },
+  { name: "Databases", subject: "cisc" },
+  { name: "Theoretical Computer Science", subject: "cisc" },
+] as const satisfies readonly { name: string; subject: "cisc" | "math" | "other" }[];
 
 export const activities = ["Black & Latino Male Initiative", "Computer Science Club"] as const;
 
@@ -248,6 +255,7 @@ export const profileLinks = [
   { label: "LinkedIn", href: "https://linkedin.com/in/shawn85" },
 ] as const;
 
+/** The menu, in page order. Each label is also the section's heading, except in Projects and Contact, which write their own. */
 export const navSections = [
   { id: "education",  label: "Education" },
   { id: "projects",   label: "Projects" },
@@ -255,3 +263,5 @@ export const navSections = [
   { id: "skills",     label: "Skills" },
   { id: "contact",    label: "Contact" },
 ] as const;
+
+export type SectionId = (typeof navSections)[number]["id"];

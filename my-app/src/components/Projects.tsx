@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Trophy } from "lucide-react";
-import type { Hanging, Project, Shot } from "../data";
+import type { Project, Shot } from "../data";
 import { letterPull } from "../letterPull";
 import { morph } from "../morph";
-import { THREADS, WIDE, besideHeading, braid, crossings, followLight, moveLight, sweep, type Point } from "../threads";
+import { THREADS, besideHeading, braid, crossings, followLight, isWide, moveLight, railOf, sweep, type Point } from "../threads";
 import { Hangings } from "./Hangings";
 import { Letters } from "./Letters";
 import { Lightbox } from "./Lightbox";
@@ -24,8 +24,14 @@ type Route = {
   end: number;
 };
 
+/** Reports a project name long enough to touch the threads. There is less room in even places, where they run further left. */
+function checkName(article: HTMLElement, rail: number) {
+  const right = Math.max(...Array.from(article.querySelectorAll("h3 .word"), word => word.getBoundingClientRect().right));
+  if (right > rail - SWING) console.error(`Threads: the name of "${article.id}" runs into them. Move the project to an odd place or shorten its name.`);
+}
+
 function measureRoutes(section: HTMLElement): Route[] {
-  const wide = window.matchMedia(WIDE).matches;
+  const wide = isWide();
   let previousRail = 0;
 
   return Array.from(section.querySelectorAll<HTMLElement>(".project"), (article, i) => {
@@ -34,19 +40,13 @@ function measureRoutes(section: HTMLElement): Route[] {
     const end = article.offsetHeight + 1; // overlaps the next project, so rounding never leaves a gap
     if (!wide) return { from: { x: 8, y: stops[0] }, rail: 8, land: stops[0], stops, end: stops.at(-1)! };
 
-    const main = article.querySelector<HTMLElement>(".project-main")!;
-    const shots = article.querySelector<HTMLElement>(".shots")!;
-    const half = parseFloat(getComputedStyle(main).columnGap) / 2;
-    const onLeft = shots.offsetLeft < half;
-    const rail = onLeft ? shots.offsetLeft + shots.offsetWidth + half : shots.offsetLeft - half;
+    const rail = railOf(article);
     const land = parseFloat(getComputedStyle(article).paddingTop);
+    const box = article.getBoundingClientRect();
+    if (import.meta.env.DEV) checkName(article, box.left + rail);
 
-    let from = { x: previousRail, y: 0 };
-    if (i === 0) {
-      const heading = besideHeading(section);
-      const box = article.getBoundingClientRect();
-      from = { x: heading.x - box.left, y: heading.y - box.top };
-    }
+    const heading = i === 0 ? besideHeading(section) : null;
+    const from = heading ? { x: heading.x - box.left, y: heading.y - box.top } : { x: previousRail, y: 0 };
     previousRail = rail;
     return { from, rail, land, stops, end };
   });
@@ -60,19 +60,19 @@ function routePath({ from, rail, land, stops, end }: Route, swing: number, first
     ? ` C${from.x + (rail - from.x) * 0.6} ${from.y + fan} ${rail + swing * SWING} ${from.y + drop * 0.3} ${rail} ${land}`
     : sweep(from, { x: rail, y: land }, swing);
   const lastStop = stops.at(-1)!;
-  const run = [land, ...stops.filter(y => y > land), ...(end > lastStop ? crossings(lastStop, end) : [])];
+  const run = [land, ...stops.filter(y => y > land), ...crossings(lastStop, end)];
   return `M${from.x} ${from.y}${across}${braid(rail, run, swing * SWING)}`;
 }
 
 type ArticleProps = { project: Project; route?: Route; first: boolean; reached: number };
 
-function ProjectArticle({ project, route, first, reached }: ArticleProps) {
+/** Kept as it is unless its own light moves, because the page passes a paragraph far more often than an article. */
+const ProjectArticle = memo(function ProjectArticle({ project, route, first, reached }: ArticleProps) {
   const { slug, title, award, tag, year, summary, details, tech, url, liveUrl, downloadUrl, shots, hangings } = project;
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
-  // The guessing game stays out of the full-size view, which would give the answer away.
-  const everyShot: readonly (Shot | Hanging)[] = [...shots, ...hangings.filter(h => !h.hidden)];
+  const everyShot: readonly Shot[] = [...shots, ...hangings];
   const active = reached - 1;
   const chapters = details.map((d, i) => (
     <div key={d.label} className="chapter" data-on={i === active || undefined}>
@@ -134,11 +134,11 @@ function ProjectArticle({ project, route, first, reached }: ArticleProps) {
         </div>
       </div>
 
-      <Hangings hangings={hangings} everyShot={everyShot} onOpen={enlarge} />
+      <Hangings hangings={hangings} firstIndex={shots.length} onOpen={enlarge} />
       <Lightbox title={title} shots={everyShot} index={open} onStep={step} onClose={close} />
     </article>
   );
-}
+});
 
 /** One set of threads runs through every project. Its light follows the reader and brightens the paragraph it has reached. */
 export function Projects({ projects }: { projects: readonly Project[] }) {

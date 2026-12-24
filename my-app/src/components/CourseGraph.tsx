@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import courses from "../courseGraph.json";
-import { MAP_PAD } from "../threads";
+import { useEffect, useRef, useState } from "react";
+import { LAST, LEVELS, after, before, columns, courses, curveLength, hopsFrom, pointOn, threadOf, tour, type Curve, type ThreadColor } from "../courseMap";
+import { MAP_PAD, prefersStill } from "../threads";
 
-type Course = { x: number; y: number; vx: number; vy: number; homeX: number; homeY: number; glow: number };
+/** A course's dot, which springs toward its home on the map. */
+type Dot = { x: number; y: number; vx: number; vy: number; homeX: number; homeY: number; glow: number };
 type Edge = { from: number; to: number; color: ThreadColor; glow: number; grow: number };
-type ThreadColor = "cisc" | "math" | "other";
-type Curve = readonly [number, number, number, number, number, number, number, number];
 
 const CYCLE_MS = 3400;
 const INTRO_MS = 1500;
@@ -13,98 +12,12 @@ const HOP_MS = 130; // light moves outward one prerequisite at a time
 const COMET = 44; // px of tail behind each moving light
 const LENS = 130; // px around the pointer where crowded courses spread apart
 const REACH = 70; // px from the pointer to the nearest course
-const LEVELS = Math.max(...courses.map(c => c.level)) + 1;
-const colorOf = (i: number): ThreadColor => {
-  const subject = courses[i].code.split(" ")[0];
-  return subject === "CISC" ? "cisc" : subject === "MATH" ? "math" : "other";
-};
-
-const leadsTo: number[][] = courses.map(() => []);
-courses.forEach((c, i) => c.needs.forEach(n => leadsTo[n].push(i)));
-
-function reach(start: number, next: (i: number) => readonly number[]) {
-  const seen = new Set<number>();
-  const queue = [...next(start)];
-  while (queue.length) {
-    const i = queue.pop()!;
-    if (seen.has(i)) continue;
-    seen.add(i);
-    queue.push(...next(i));
-  }
-  return seen;
-}
-const before = courses.map((_, i) => reach(i, j => courses[j].needs));
-const after = courses.map((_, i) => reach(i, j => leadsTo[j]));
-
-/** Courses in each level, ordered so linked courses sit near each other and fewer lines cross. */
-const columns = (() => {
-  const cols = Array.from({ length: LEVELS }, (_, l) => courses.flatMap((c, i) => (c.level === l ? [i] : [])));
-  const at = new Map<number, number>();
-  const place = () => cols.forEach(col => col.forEach((i, k) => at.set(i, (k + 0.5) / col.length)));
-  place();
-  for (let pass = 0; pass < 12; pass++) {
-    const near = pass % 2 ? (i: number) => leadsTo[i] : (i: number) => courses[i].needs;
-    const score = (i: number) => {
-      const n = near(i);
-      return n.length ? n.reduce((sum, j) => sum + at.get(j)!, 0) / n.length : at.get(i)!;
-    };
-    cols.forEach(col => {
-      const scores = new Map(col.map(i => [i, score(i)]));
-      col.sort((a, b) => scores.get(a)! - scores.get(b)!);
-    });
-    place();
-  }
-  return cols;
-})();
-
-/** The page's threads are tied to the course at the end of the map, so it never drifts. */
-const LAST = columns.at(-1)![0];
-
-// Courses shown in turn while nobody is pointing: the ones with a long road in and out.
-const tour = courses
-  .map((_, i) => i)
-  .filter(i => before[i].size >= 4)
-  .sort((a, b) => before[b].size + after[b].size - before[a].size - after[a].size)
-  .slice(0, 12)
-  .sort((a, b) => ((a * 7) % 12) - ((b * 7) % 12));
-
-/** How many links each course is from the active one, going back through prerequisites and on to later courses. */
-function hopsFrom(start: number) {
-  const hops = new Map([[start, 0]]);
-  for (const next of [(i: number) => courses[i].needs, (i: number) => leadsTo[i]]) {
-    let ring = [start];
-    for (let d = 1; ring.length; d++) {
-      ring = [...new Set(ring.flatMap(next))].filter(i => !hops.has(i));
-      ring.forEach(i => hops.set(i, d));
-    }
-  }
-  return hops;
-}
-
-function pointOn([x0, y0, x1, y1, x2, y2, x3, y3]: Curve, t: number) {
-  const u = 1 - t;
-  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-  return [a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3] as const;
-}
-
-function curveLength(curve: Curve) {
-  let total = 0;
-  let [px, py] = pointOn(curve, 0);
-  for (let k = 1; k <= 10; k++) {
-    const [x, y] = pointOn(curve, k / 10);
-    total += Math.hypot(x - px, y - py);
-    px = x;
-    py = y;
-  }
-  return total;
-}
 
 /** Brooklyn College's CS prerequisites, scraped for Future-Study and drawn as threads that light up around one course. */
 export function CourseGraph() {
   const mapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(tour[0]);
-  const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const course = courses[active];
 
   useEffect(() => {
@@ -112,6 +25,7 @@ export function CourseGraph() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!map || !canvas || !ctx) return;
+    const reduced = prefersStill();
 
     // w and h are the map itself. The canvas reaches past it by bleedX and bleedY so nothing is cut off at the map's edge.
     let w = 0, h = 0, bleedX = 0, bleedY = 0, dpr = 1, raf = 0, onScreen = false, tall = false;
@@ -120,8 +34,8 @@ export function CourseGraph() {
     let pointer: { x: number; y: number } | null = null;
     let rings: { x: number; y: number; start: number; size: number }[] = [];
     let colors = { cisc: "", math: "", other: "", ink: "", text: "", spark: "", rest: 0.2 };
-    const nodes: Course[] = courses.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, homeX: 0, homeY: 0, glow: 0 }));
-    const edges: Edge[] = courses.flatMap((c, to) => c.needs.map(from => ({ from, to, color: colorOf(from), glow: 0, grow: 0 })));
+    const nodes: Dot[] = courses.map(() => ({ x: 0, y: 0, vx: 0, vy: 0, homeX: 0, homeY: 0, glow: 0 }));
+    const edges: Edge[] = courses.flatMap((c, to) => c.needs.map(from => ({ from, to, color: threadOf[from], glow: 0, grow: 0 })));
     const font = getComputedStyle(canvas).fontFamily;
 
     const readColors = () => {
@@ -148,21 +62,20 @@ export function CourseGraph() {
       tall = w < 600; // phones read it top to bottom
       const main = tall ? h : w;
       const cross = tall ? w : h;
-      const pad = MAP_PAD;
       columns.forEach((col, l) => col.forEach((i, k) => {
-        const t = (k + 0.5) / col.length;
+        const t = i === LAST ? 0.5 : (k + 0.5) / col.length; // the page's threads leave from the middle of the map's side
         const spread = Math.min(1, 0.35 + col.length / 14); // short columns stay near the middle
-        const c = cross / 2 + (t - 0.5) * (cross - pad * 2) * spread;
+        const c = cross / 2 + (t - 0.5) * (cross - MAP_PAD * 2) * spread;
         const bulge = Math.cos((t - 0.5) * Math.PI) * main * 0.035;
-        const m = pad + (l / (LEVELS - 1)) * (main - pad * 2 - main * 0.035) + bulge;
+        const m = MAP_PAD + (l / (LEVELS - 1)) * (main - MAP_PAD * 2 - main * 0.035) + bulge;
         nodes[i].homeX = tall ? c : m;
         nodes[i].homeY = tall ? m : c;
       }));
       // Every course starts bundled at the first column and is flung out during the intro.
       if (!introStart || reduced) {
         for (const n of nodes) {
-          n.x = reduced ? n.homeX : tall ? w / 2 : pad;
-          n.y = reduced ? n.homeY : tall ? pad : h / 2;
+          n.x = reduced ? n.homeX : tall ? w / 2 : MAP_PAD;
+          n.y = reduced ? n.homeY : tall ? MAP_PAD : h / 2;
         }
       }
     };
@@ -266,14 +179,14 @@ export function CourseGraph() {
         const on = hop !== undefined && since >= hop * HOP_MS;
         n.glow += ((on ? 1 : 0) - n.glow) * Math.min(1, fade * 1.6);
         ctx.globalAlpha = (0.6 + n.glow * 0.4) * arrive;
-        ctx.fillStyle = colors[colorOf(j)];
+        ctx.fillStyle = colors[threadOf[j]];
         ctx.beginPath();
         ctx.arc(n.x, n.y, j === i ? 3 + n.glow * 4 : 2 + n.glow * 1.6, 0, Math.PI * 2);
         ctx.fill();
       });
 
       rings = rings.filter(r => now - r.start < 900);
-      ctx.strokeStyle = colors[colorOf(i)];
+      ctx.strokeStyle = colors[threadOf[i]];
       ctx.lineWidth = 1.5;
       for (const r of rings) {
         const t = Math.max(0, (now - r.start) / 900);
@@ -370,6 +283,7 @@ export function CourseGraph() {
     readColors();
     layout();
     still();
+    if (reduced) document.fonts.ready.then(still); // the first drawing may be too early for the label's font
     const ro = new ResizeObserver(() => { layout(); still(); });
     ro.observe(map);
     ro.observe(canvas);
@@ -395,7 +309,7 @@ export function CourseGraph() {
       map.removeEventListener("pointercancel", onLeave);
       map.removeEventListener("click", onClick);
     };
-  }, [reduced]);
+  }, []);
 
   return (
     <figure className="graph">

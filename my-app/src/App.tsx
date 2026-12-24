@@ -1,14 +1,16 @@
+import type { ReactNode } from "react";
 import "@fontsource/young-serif/latin-400.css";
 import "@fontsource-variable/hanken-grotesk";
 import "./styles/portfolio.css";
-import { email, experience, navSections, profileLinks, projects } from "./data";
-import { useActiveSection, useReveal } from "./hooks";
+import { email, experience, navSections, projects, type SectionId } from "./data";
+import { useActiveSection, usePausedOffscreen, useReveal, useSectionInAddress } from "./hooks";
 import { letterPull } from "./letterPull";
 import { Letters } from "./components/Letters";
 import { CourseGraph } from "./components/CourseGraph";
 import { Career } from "./components/Career";
 import { Contact } from "./components/Contact";
 import { Education } from "./components/Education";
+import { ProfileLinks } from "./components/ProfileLinks";
 import { Skills } from "./components/Skills";
 import { Projects } from "./components/Projects";
 
@@ -28,12 +30,6 @@ function Nav() {
   );
 }
 
-function ProfileLinks() {
-  return profileLinks.map(l => (
-    <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-  ));
-}
-
 function Hero() {
   return (
     <header className="hero">
@@ -47,45 +43,32 @@ function Hero() {
   );
 }
 
-function ExperienceSection() {
+/** A section with its name from the menu as its heading. */
+function Section({ id, children }: { id: SectionId; children: ReactNode }) {
+  const { label } = navSections.find(s => s.id === id)!;
   return (
-    <section id="experience" className="section">
-      <h2 aria-label="Experience" data-reveal><Letters text="experience" /></h2>
-      <Career jobs={experience} />
-    </section>
-  );
-}
-
-function EducationSection() {
-  return (
-    <section id="education" className="section">
-      <h2 aria-label="Education" data-reveal><Letters text="education" /></h2>
-      <Education />
-    </section>
-  );
-}
-
-function SkillsSection() {
-  return (
-    <section id="skills" className="section">
-      <h2 aria-label="Skills" data-reveal><Letters text="skills" /></h2>
-      <Skills />
+    <section id={id} className="section">
+      <h2 aria-label={label} data-reveal><Letters text={label.toLowerCase()} /></h2>
+      {children}
     </section>
   );
 }
 
 export default function App() {
   useReveal();
+  usePausedOffscreen();
+  useSectionInAddress();
   return (
     <div id="top">
       <a href="#projects" className="skip">Skip to projects</a>
       <Nav />
       <Hero />
+      {/* The threads are drawn for this order. A section that is moved or added needs its own route for them. */}
       <main>
-        <EducationSection />
+        <Section id="education"><Education /></Section>
         <Projects projects={projects} />
-        <ExperienceSection />
-        <SkillsSection />
+        <Section id="experience"><Career jobs={experience} /></Section>
+        <Section id="skills"><Skills /></Section>
       </main>
       <Contact />
     </div>

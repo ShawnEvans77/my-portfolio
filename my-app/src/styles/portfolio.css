@@ -11,9 +11,11 @@
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-light: cubic-bezier(0.4, 0.1, 0.25, 1);
 
   --gutter: clamp(20px, 4.5vw, 72px);
   --nav-h: 56px;
+  --below-nav: calc(var(--nav-h) + 24px); /* where pinned things and jumps stop, just under the menu */
 
   --thread-cisc: #c8b98a;
   --thread-math: #7eb8d4;
@@ -29,7 +31,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav-h) + 24px);
+  scroll-padding-top: var(--below-nav);
   -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--line) var(--ink);
 }
@@ -43,7 +45,6 @@ body {
 
 img { display: block; max-width: 100%; }
 ul { list-style: none; padding: 0; }
-dd { margin: 0; }
 a, button { touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
@@ -119,15 +120,17 @@ p, li, dd { text-wrap: pretty; }
   height: calc(100% + var(--bleed) * 2);
   pointer-events: none;
 }
-.graph figcaption { min-height: 5.6em; margin-top: 16px; animation: rise-small 400ms var(--ease); }
+/* Room for a title and three lines, so the page below stays put as the map moves from course to course. */
+.graph figcaption { min-height: calc(1.375rem * 1.3 + 4px + 3 * 1.45em); margin-top: 16px; animation: rise-small 400ms var(--ease); }
 .graph strong { display: block; font: 400 1.375rem/1.3 var(--display); }
 .graph figcaption p { max-width: 62ch; margin-top: 4px; color: var(--text-soft); line-height: 1.45; }
 
 .contact { position: relative; border-top: 1px solid var(--line); padding-block: clamp(88px, 10vw, 184px) 40px; }
 .contact h2 { font-size: clamp(2.75rem, 9.5vw, 9rem); line-height: 1; letter-spacing: -0.03em; margin-left: -0.03em; }
 .contact h2, .contact-email, .contact-bottom { position: relative; }
-/* The threads are drawn twice: behind the letters, and again in front of every other one. */
-.cloth { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* --at is how far along the threads the light has come, from 0 to 1, and --front is how much of it is bright. */
+.contact-threads .thread--lit { stroke-dasharray: 1 3; stroke-dashoffset: calc(1 - min(var(--at, 0), 1)); }
+.contact-threads .thread-head { stroke-dasharray: var(--front) 3; stroke-dashoffset: calc(var(--front) - var(--at, 0)); }
 .contact-email { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: clamp(40px, 5vw, 80px); }
 .contact-email a {
   min-width: 0;
@@ -140,7 +143,6 @@ p, li, dd { text-wrap: pretty; }
   transition: color 400ms;
 }
 .contact-email[data-on] a { color: var(--gold); animation: redraw-title 900ms var(--ease); }
-.contact-stop { position: absolute; left: -36px; top: calc(50% - 8px); overflow: visible; }
 .contact-email button {
   min-width: 124px;
   padding: 10px 16px;
@@ -164,25 +166,29 @@ p, li, dd { text-wrap: pretty; }
 /* ── Sections ── */
 
 /* Most of the space is margin, so nav links land near the heading and not on an empty screen. */
-.section { margin-top: clamp(96px, 11vw, 200px); padding: 48px var(--gutter) 0; }
+.section {
+  margin-top: clamp(96px, 11vw, 200px);
+  padding: 48px var(--gutter) 0;
+  scroll-margin-top: -48px; /* takes back the padding, so a jump lands with the heading just below the menu */
+}
 .section:last-child { margin-bottom: clamp(128px, 14vw, 240px); }
 .section--projects { margin-top: clamp(48px, 6vw, 112px); }
 .section h2 { color: var(--gold); font-size: clamp(2.25rem, 4.5vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; margin-bottom: clamp(40px, 5vw, 88px); }
-
 
 /* Projects and experience share two columns: one the width of a screenshot, one for text. Threads run down the gap. */
 
 main {
   --gap: clamp(72px, 7.4vw, 144px);
   /* Never so wide that a window, its caption and its thumbnails outgrow the screen. */
-  --shot-w: min(54%, calc((100svh - 212px) / 0.74));
+  --shot-max: calc((100svh - 212px) / 0.74);
+  --shot-share: 0.54; /* of the page's width */
+  --shot-w: min(calc(var(--shot-share) * 100%), var(--shot-max));
   --title: min(13vw, clamp(3.25rem, 7.4vw, 8.5rem));
 }
 
 .project { position: relative; padding-top: clamp(200px, 21vw, 380px); }
 .section--projects h2 { margin-bottom: 0; }
 .section--projects h2 + .project { padding-top: clamp(120px, 12vw, 220px); }
-.project-threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .project-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; }
 .project h3 { font-size: var(--title); line-height: 1; letter-spacing: -0.035em; margin-left: -0.03em; }
 .project h3 a {
@@ -190,7 +196,6 @@ main {
   padding-bottom: 0.1em;
   text-decoration: none;
   background: linear-gradient(var(--gold), var(--gold)) 0 100% / 100% 2px no-repeat;
-  transition: color 200ms;
 }
 .project h3 a:hover { animation: redraw-title 600ms var(--ease); }
 .project-meta { color: var(--text-soft); }
@@ -201,13 +206,6 @@ main {
   column-gap: var(--gap);
   align-items: start;
   margin-top: clamp(32px, 4vw, 72px);
-}
-/* Every second project puts its text on the left and its screenshots on the right. Small screens keep screenshots first. */
-@media (min-width: 1024px) {
-  .project:nth-of-type(even) .project-main { grid-template-columns: minmax(0, 1fr) minmax(0, var(--shot-w)); }
-  .project:nth-of-type(even) .shots { order: 1; }
-  /* The window with its caption and thumbnails: the same width as --shot-w, written without percentages so it works as a height. */
-  .project-last { min-height: calc(min(54vw - 1.08 * var(--gutter), (100svh - 212px) / 0.74) * 0.729 + 100px); }
 }
 
 .project-summary { font-size: clamp(1.25rem, 1.6vw, 1.625rem); line-height: 1.45; margin-top: -0.25em; }
@@ -221,7 +219,6 @@ main {
 }
 .project-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 24px; font-weight: 600; }
 
-
 .chapter { margin-top: clamp(40px, 6vh, 64px); max-width: 68ch; }
 .rise + .chapter { margin-top: clamp(56px, 8vh, 88px); }
 .chapter h4 { overflow-wrap: anywhere; font: 400 clamp(1.5rem, 1.9vw, 2rem)/1.25 var(--display); transition: color 500ms; }
@@ -233,56 +230,33 @@ main {
 /* Large screenshots after each project. A single one fills the page, and a pair hangs on either side of the threads. */
 
 .hangings { position: relative; margin-top: clamp(72px, 8vw, 144px); }
-.hangings:not(.hangings--pair) .hung { width: min(100%, calc((100svh - 200px) * var(--ratio))); margin-inline: auto; }
-.hung-stage { display: block; position: relative; isolation: isolate; width: 100%; overflow: hidden; cursor: zoom-in; }
-.hung-stage[data-flips] { cursor: pointer; }
+.hangings--single { --hung-w: min(100cqi, calc((100svh - 200px) * var(--ratio))); container-type: inline-size; }
+.hangings--single .hung { width: var(--hung-w); margin-inline: auto; }
+.hung-stage { display: block; width: 100%; cursor: zoom-in; }
 .hung-stage:focus-visible { outline-offset: -3px; }
-.hung-stage img { width: 100%; height: 100%; object-fit: cover; }
-.hung-under { position: absolute; inset: 0; }
-.hung-picture:not([data-woven]) { opacity: 0; }
-.hung figcaption { max-width: 68ch; margin-top: 20px; }
-.hung-flip { display: block; padding-block: 8px; color: var(--gold); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
-.hung-flip:hover { color: var(--text); }
-
-/* Every other strip of the picture comes from the left, and the rest come from the right. */
-.weave { position: absolute; inset: 0; z-index: 2; }
-.weft { position: absolute; inset: 0; mask-size: 100% 16.667%; }
-.weft img { width: 100%; height: 100%; object-fit: inherit; }
-.shot-stage .weft img { position: static; object-fit: contain; opacity: 1; }
-.weft--left { mask-image: linear-gradient(#000 51%, transparent 51%); clip-path: inset(0 100% 0 0); }
-.weft--right { mask-image: linear-gradient(transparent 49%, #000 49%); clip-path: inset(0 0 0 100%); }
-.shot-stage .weft, .hung[data-in] .weft { animation: weave-left 620ms var(--ease-move) forwards; }
-.shot-stage .weft--right, .hung[data-in] .weft--right { animation: weave-right 620ms var(--ease-move) 60ms forwards; }
-.hung[data-in] .weft { animation-duration: 1100ms; animation-delay: 150ms; }
-.hung[data-in] .weft--right { animation-delay: 230ms; }
-.hung-stage[data-flips] .hung-under ~ .weave .weft { animation-duration: 620ms; animation-delay: 0ms; }
+.hung-stage img { width: 100%; height: auto; }
+.hung figcaption { max-width: 68ch; margin-top: 20px; text-wrap: balance; }
 
 /* Screenshots */
 
-.shot-thumb { border: 1px solid var(--line); }
-
-.window { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--ink-raised); transition: border-color 250ms; }
+.window { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--ink-raised); }
 .window-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 38px; padding-inline: 14px; border-bottom: 1px solid var(--line); }
 .window-dots { display: flex; gap: 7px; }
 .window-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--thread-cisc); }
 .window-dots i:nth-child(2) { background: var(--thread-math); }
 .window-dots i:nth-child(3) { background: var(--thread-other); }
 .window-label { color: var(--text-soft); font-size: 0.9375rem; line-height: 1; }
-.window--small { border-radius: 8px; margin-bottom: 20px; }
-.window--small .window-bar { height: 24px; padding-inline: 10px; }
-.window--small .window-dots { gap: 5px; }
-.window--small .window-dots i { width: 7px; height: 7px; }
 
-.shot-stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.shot-stage img[data-shown] { opacity: 1; }
-
-.shots { position: sticky; top: calc(var(--nav-h) + 24px); }
+.shots { position: sticky; top: var(--below-nav); }
 .shot-stage { display: block; position: relative; isolation: isolate; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; cursor: zoom-in; }
 .shot-stage:focus-visible { outline-offset: -3px; }
-.shot-stage img { object-fit: contain; }
+/* Screenshots fade into each other. The old one waits for the new one to cover it, so the frame never shows through. */
+.shot-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 300ms ease 180ms; }
+.shot-stage img[data-shown] { z-index: 1; opacity: 1; transition: opacity 320ms ease; }
 .shots figcaption { margin-top: 20px; animation: rise-small 400ms var(--ease); }
-.shot-thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin-top: 20px; }
-.shot-thumb { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; opacity: 0.5; transition: opacity 250ms ease; }
+/* Sized for at least six, so a project with fewer doesn't get taller ones. */
+.shot-thumbs { display: grid; grid-template-columns: repeat(var(--thumbs), minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.shot-thumb { border: 1px solid var(--line); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; opacity: 0.5; transition: opacity 250ms ease; }
 .shot-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
 .shot-thumb:hover, .shot-thumb:focus-visible { opacity: 1; }
 .shot-thumb[aria-pressed="true"] { opacity: 1; outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -314,8 +288,9 @@ body:has(.lightbox[open]) { overflow: hidden; }
 
 /* Threads */
 
+.trunk, .project-threads, .skills-threads, .contact-threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .thread, .thread-head { fill: none; stroke-linecap: round; }
-.thread { opacity: 0.2; }
+.thread { opacity: var(--thread-rest); }
 .thread--lit { opacity: 0.85; stroke-width: 1.5; }
 .thread-head { stroke-width: 2.4; }
 .stop-dot { fill: var(--ink); stroke: var(--line); stroke-width: 2; transition: fill 400ms, stroke 400ms; }
@@ -340,57 +315,84 @@ body:has(.lightbox[open]) { overflow: hidden; }
 .bullets strong { color: var(--text); font-weight: 600; transition: color 600ms; }
 .bullets li[data-on] strong { color: var(--gold); }
 
+/* Courses and skills start dark. The mask has a lit half and a dark half with a soft edge between, and sliding it lights the words. */
+.edu-list, .skill { --from: 90deg; --dark: 100%; --bright: 0%; }
+.edu-list li, .skill li span { mask: linear-gradient(var(--from), #000 42%, rgb(0 0 0 / 0.36) 58%) var(--dark) 0 / 240% 100% no-repeat; }
+
 /* The fan fills the space between the college and a larger list. */
 .edu { --gap: clamp(200px, 27vw, 560px); position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--gap); align-items: center; }
 .edu h3 { font-size: clamp(1.875rem, 3vw, 3.25rem); line-height: 1.2; margin-bottom: 16px; }
-.edu .row-period { margin-top: 4px; color: var(--text-soft); }
+.edu .edu-period { margin-top: 4px; color: var(--text-soft); }
 
-.trunk { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; animation: pop 900ms 1700ms backwards; }
+/* Waits for the map to spread out first. */
+.trunk { animation: pop 900ms 1700ms backwards; }
 
 .edu-school { position: relative; }
-.edu-list { position: relative; }
 .edu-threads { position: absolute; top: 0; left: calc(var(--gap) * -1); width: var(--gap); height: 100%; overflow: visible; pointer-events: none; }
 .edu-threads path { fill: none; stroke-linecap: round; }
-.edu-list h4 { font-size: 1.0625rem; font-weight: 400; color: var(--text-soft); margin-bottom: 12px; }
+.edu-list h4 { font-size: 1.0625rem; font-weight: 400; color: var(--text-soft); margin-bottom: 12px; opacity: 0.66; transition: opacity 900ms; }
 .edu-list ul + h4 { margin-top: 56px; }
-.edu-list li { width: fit-content; padding-block: 10px; font: 400 clamp(1.375rem, 2.2vw, 2.5rem)/1.3 var(--display); transition: color 250ms, translate 350ms var(--ease), opacity 250ms; }
-.edu-list li:hover { color: var(--thread); translate: 8px 0; }
+.edu-list[data-lit] h4 { opacity: 1; transition-delay: 900ms; }
+/* The light runs out from the hub along each thread, turns on its dot, then crosses the course's name.
+   --wait is how long each one holds back. */
+.edu-list { --run: 1300ms; position: relative; }
+.edu-list li, .branch { --wait: calc(var(--order) * 600ms); }
+.edu-list li {
+  width: fit-content;
+  padding-block: 10px;
+  font: 400 clamp(1.375rem, 2.2vw, 2.5rem)/1.3 var(--display);
+  transition: mask-position 500ms ease, color 250ms, translate 350ms var(--ease), opacity 250ms;
+}
+.edu-list[data-lit] li { mask-position: var(--bright) 0; transition: mask-position 1100ms cubic-bezier(0.3, 0, 0.3, 1) calc(var(--wait) + var(--run) * 0.72), color 250ms, translate 350ms var(--ease), opacity 250ms; }
+.edu-list li:hover { color: var(--thread); translate: 8px 0; mask-position: var(--bright) 0; transition-delay: 0ms; }
 .edu-list[data-active] li:not(:hover) { opacity: 0.5; }
 .branch { transition: opacity 250ms; }
-.branch-line { stroke: var(--thread); stroke-width: 1.5; opacity: 0.6; stroke-dasharray: 100; transition: opacity 250ms, stroke-width 250ms; }
-.branch circle { fill: var(--thread); }
-.branch[data-on] .branch-line { opacity: 1; stroke-width: 2.5; }
+.branch-line { stroke: var(--thread); opacity: var(--thread-rest); stroke-dasharray: 100; }
+.branch-lit { stroke: var(--thread); stroke-width: 1.5; opacity: 0.75; stroke-dasharray: 100 200; stroke-dashoffset: 101; transition: stroke-dashoffset 600ms ease, stroke-width 250ms; }
+.edu-list[data-lit] .branch-lit { stroke-dashoffset: 0; transition: stroke-dashoffset var(--run) var(--ease-light) var(--wait), stroke-width 250ms; }
+.branch circle { fill: var(--thread); opacity: 0.3; transition: opacity 400ms; }
+.edu-list[data-lit] .branch circle { opacity: 1; transition: opacity 500ms calc(var(--wait) + var(--run) * 0.7); }
+.branch[data-on] .branch-lit { opacity: 1; stroke-width: 2.5; stroke-dashoffset: 0; }
 .edu-list[data-active] .branch:not([data-on]) { opacity: 0.3; }
-.branch-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 7 193; stroke-dashoffset: 8; }
-.edu-hub { fill: var(--gold); }
+.branch-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 7 193; stroke-dashoffset: 8; opacity: 0; transition: opacity 300ms; }
 .gpa { margin-top: 48px; color: var(--text-soft); }
 .gpa-value { color: var(--gold); font: 400 clamp(3.5rem, 7vw, 8rem)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-right: 4px; }
 
 /* Skills hang from strings that can be plucked. */
 
 .skills { position: relative; }
-.skills-threads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The string and the words under it fill together, at one steady speed. --before is how much of the string
+   is lit when the light gets to a word. The label and the dot are at the left end. */
+.skill { --run: 1600ms; --end: 0ms; --shut: inset(0 100% 0 0); --spark-in: -7.53%; --spark-out: 107.53%; }
+/* The mask slides 1.4 word widths while a word fills, so it gets 1.4 times as long as the light takes to pass. That keeps the lit edge right under the light. */
+.skill li { --before: var(--x, 0); --fill: calc(1.4 * var(--w, 0) * var(--run)); }
 .skill { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px 48px; padding-block: clamp(44px, 4vw, 72px); }
-.skill dt { font-size: 1.125rem; line-height: 1.4; padding-top: 0.5em; color: var(--thread); }
+.skill dt { font-size: 1.125rem; line-height: 1.4; padding-top: 0.5em; color: var(--thread); opacity: 0.66; transition: opacity 400ms; }
+.skill[data-lit] dt { opacity: 1; transition: opacity 400ms var(--end); }
 .skill ul { display: flex; flex-wrap: wrap; gap: 12px clamp(24px, 2.6vw, 48px); }
 .skill li { font: 400 clamp(1.375rem, 2.2vw, 2.5rem)/1.3 var(--display); }
-.skill li span { display: inline-block; transition: color 250ms, opacity 250ms, translate 350ms var(--ease); }
-.skill li:hover span { color: var(--thread); translate: 0 -6px; }
-.skill ul:has(li:hover) li:not(:hover) span { opacity: 0.45; }
-.string { position: absolute; top: -30px; left: 0; width: 100%; height: 60px; overflow: visible; pointer-events: none; }
-.string path { fill: none; stroke-linecap: round; }
-.string-line { stroke: var(--thread); stroke-width: 1.5; opacity: 0.6; stroke-dasharray: 100; }
-.string-pulse { stroke: var(--spark); stroke-width: 2; stroke-dasharray: 4 196; stroke-dashoffset: 8; }
-.string circle { fill: var(--thread); }
+.skill li span { display: inline-block; transition: mask-position 500ms ease, color 250ms, opacity 250ms, translate 350ms var(--ease); }
+.skill[data-lit] li span { mask-position: var(--bright) 0; transition: mask-position var(--fill) linear calc((var(--before) + var(--w, 0) / 2) * var(--run) - var(--fill) / 2), color 250ms, opacity 250ms, translate 350ms var(--ease); }
+/* Only for a mouse. On a touch screen the hover would stick after a tap. */
+@media (hover: hover) {
+  .skill li:hover span { color: var(--thread); translate: 0 -6px; mask-position: var(--bright) 0; transition-delay: 0ms; }
+  .skill ul:has(li:hover) li:not(:hover) span { opacity: 0.45; }
+}
+.string { position: absolute; top: -60px; left: 0; width: 100%; height: 120px; fill: none; stroke: var(--thread); stroke-linecap: round; pointer-events: none; }
+.string-dim { opacity: 0.28; stroke-dasharray: 100; }
+/* The strands curve, so the light is a window that opens from one side. That keeps it level with the words at every point. */
+.string-lit { clip-path: var(--shut); transition: clip-path 600ms ease; }
+.skill[data-lit] .string-lit { clip-path: inset(0); transition: clip-path var(--run) linear; }
+/* A window 7% as wide as the string, soft at both ends and brightest near the front. It waits just past the end of the string. */
+.string-spark { stroke: var(--spark); mask: linear-gradient(var(--from), transparent, #000 70%, transparent) var(--spark-out) 0 / 7% 100% no-repeat; }
+.string circle { fill: var(--thread); stroke: none; opacity: 0.3; transition: opacity 400ms; }
+.skill[data-lit] .string circle { opacity: 1; transition: opacity 500ms var(--end); }
 
 /* ── Motion ── */
 
 @keyframes rise-letter { from { transform: translateY(125%) rotate(8deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes rise-small { from { opacity: 0; transform: translateY(8px); } }
-@keyframes drift { from { transform: translateY(var(--drift, 28px)); } to { transform: translateY(calc(var(--drift, 28px) * -1)); } }
-@keyframes weave-left { to { clip-path: inset(0); } }
-@keyframes weave-right { to { clip-path: inset(0); } }
 @keyframes draw { from { scale: 0 1; } }
 @keyframes redraw { from { background-size: 0 1px; } }
 @keyframes redraw-title { from { background-size: 0 2px; } }
@@ -410,23 +412,29 @@ body:has(.lightbox[open]) { overflow: hidden; }
 @keyframes ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(5); } }
 @keyframes grow { from { stroke-dashoffset: 100; } }
 @keyframes travel { from { stroke-dashoffset: 8; } to { stroke-dashoffset: -192; } }
+@keyframes lead { from { stroke-dashoffset: 7; } to { stroke-dashoffset: -100; } }
 @keyframes pop { from { opacity: 0; } }
 
 .career .bullets:not([data-in]) li, .edu-list:not([data-in]) > * { opacity: 0; }
 .career .bullets[data-in] li { animation: rise 800ms var(--ease) calc(var(--i) * 110ms + 100ms) backwards; }
 .edu-list[data-in] .branch-line { animation: grow 1100ms var(--ease) calc(var(--i) * 90ms) backwards; }
-.edu-list[data-in] .branch circle { animation: pop 300ms calc(var(--i) * 90ms + 600ms) backwards; }
 .edu-list[data-in] li { animation: rise 700ms var(--ease) calc(var(--i) * 90ms + 450ms) backwards; }
-.edu-list[data-in] .branch-pulse { animation: travel 5s linear calc(var(--i) * 620ms + 1600ms) infinite; }
+/* The first bright spark rides the front of the light. After that they pass one at a time. */
+.edu-list[data-lit] .branch-pulse { opacity: 1; animation: lead var(--run) var(--ease-light) var(--wait) backwards, travel 5s linear calc(var(--i) * 620ms + 3200ms) infinite; }
+/* Off screen the passing sparks stop, which lets the page go idle. The first one is left to finish. */
+.edu-list[data-away] .branch-pulse { animation-play-state: running, paused; }
 
 .hero-row { animation: rise 900ms var(--ease) 450ms backwards; }
 
 .rise:not([data-in]), .skill:not([data-in]) { opacity: 0; }
 .rise[data-in], .skill[data-in] dt { animation: rise 800ms var(--ease) backwards; }
 .skill[data-in] li { animation: rise 700ms var(--ease) calc(var(--i) * 60ms + 250ms) backwards; }
-.skill[data-in] .string-line { animation: grow 1300ms var(--ease) backwards; }
-.skill[data-in] .string circle { animation: pop 300ms backwards; }
-.skill[data-in] .string-pulse { animation: travel 6s linear calc(var(--order) * 900ms + 1400ms) infinite; }
+.skill[data-in] .string-dim { animation: grow 1300ms var(--ease) backwards; }
+/* The first spark moves as fast as the light, with a head start that puts its brightest part right at the front. Later ones pass one row at a time. */
+@keyframes string-spark { from { mask-position: var(--spark-in) 0; } to { mask-position: var(--spark-out) 0; } }
+@keyframes string-sparks { from { mask-position: var(--spark-in) 0; } 50%, to { mask-position: var(--spark-out) 0; } }
+.skill[data-lit] .string-spark { animation: string-spark calc(var(--run) * 1.07) linear calc(var(--run) * -0.021), string-sparks 6s linear calc(var(--order) * 900ms + 3200ms) infinite; }
+.skill[data-away] .string-spark { animation-play-state: running, paused; }
 
 .shots:not([data-in]) { opacity: 0; }
 .shots[data-in] .window { animation: rise 800ms var(--ease) backwards; }
@@ -434,26 +442,34 @@ body:has(.lightbox[open]) { overflow: hidden; }
 .hung:not([data-in]) .window { opacity: 0; }
 .hung[data-in] .window { animation: rise 900ms var(--ease) backwards; }
 
-/* The large screenshots drift a little against the scroll. */
-@supports (animation-timeline: view()) {
-  .hung { animation: drift linear both; animation-timeline: view(); }
-  .hangings--pair .hung:nth-child(even) { --drift: 56px; }
-}
-
 /* ── Wider and smaller screens ── */
 
+/* The threads have room between the columns from here up. WIDE in threads.ts has to be the same width. */
 @media (min-width: 1024px) {
+  /* Every second project puts its text on the left and its screenshots on the right. Small screens keep screenshots first. */
+  .project:nth-of-type(even) .project-main { grid-template-columns: minmax(0, 1fr) minmax(0, var(--shot-w)); }
+  .project:nth-of-type(even) .shots { order: 1; }
+  /* As tall as the window with its caption and thumbnails. It is --shot-w again, written without percentages so it works as a height.
+     0.729 of the width is the 16:10 picture and a row of six thumbnails. 100px is the title bar, the caption and the gaps. */
+  .project-last { min-height: calc(min(var(--shot-share) * (100vw - 2 * var(--gutter)), var(--shot-max)) * 0.729 + 100px); }
+  /* On short screens the threads sit further left, so the names shrink to stay clear of them. The longest, Future-Study, is 6.55em wide.
+     Projects.tsx logs an error in development when a name is too long for its place. */
+  .project h3 { font-size: min(var(--title), calc((var(--shot-max) + var(--gap) / 2 - 28px) / 6.55)); }
   .hangings--pair { display: grid; grid-template-columns: minmax(0, var(--shot-w)) minmax(0, 1fr); column-gap: var(--gap); align-items: start; }
   .project:nth-of-type(even) .hangings--pair { grid-template-columns: minmax(0, 1fr) minmax(0, var(--shot-w)); }
   .hangings--pair .hung:nth-child(even) { margin-top: clamp(80px, 9vw, 168px); }
-  /* Keeps the caption clear of the threads, which come out below the window. */
-  .project:nth-of-type(even) .hangings:not(.hangings--pair) figcaption { max-width: calc(100% - var(--shot-w) - var(--gap)); }
+  /* The threads come out below a single window, so its caption stops 40px short of them. --rail is where they run. */
+  .hangings--single figcaption { --rail: calc(min(var(--shot-share) * 100cqi, var(--shot-max)) + var(--gap) / 2); max-width: min(68ch, calc(var(--rail) - (100cqi - var(--hung-w)) / 2 - 40px)); }
+  .project:nth-of-type(even) .hangings--single figcaption { --rail: calc(100cqi - min(var(--shot-share) * 100cqi, var(--shot-max)) - var(--gap) / 2); }
   /* The dates stay beside a job while its paragraphs scroll past. */
-  .job-when { position: sticky; top: calc(var(--nav-h) + 24px); align-self: start; }
+  .job-when { position: sticky; top: var(--below-nav); align-self: start; }
   .skill ul { padding-right: 32px; }
+  /* The strings are tied to the threads on the right here, so their light comes from that side. */
+  .skill { --from: 270deg; --dark: 0%; --bright: 100%; --end: calc(var(--run) * 0.88); --shut: inset(0 0 0 100%); --spark-in: 107.53%; --spark-out: -7.53%; }
+  .skill li { --before: calc(1 - var(--x, 0) - var(--w, 0)); }
 }
 
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   .project, .section--projects h2 + .project { padding-top: 0; }
   .project { margin-top: clamp(112px, 16vw, 160px); }
   .section--projects h2 + .project { margin-top: 40px; }
@@ -467,8 +483,6 @@ body:has(.lightbox[open]) { overflow: hidden; }
   .career-threads { left: 0; width: 32px; }
   .hangings { margin-top: 64px; }
   .hangings--pair { display: grid; gap: 56px; }
-  .contact-email { padding-left: 32px; }
-  .contact-stop { left: 0; }
   .job-period { padding-top: 0; }
 }
 
@@ -485,9 +499,8 @@ body:has(.lightbox[open]) { overflow: hidden; }
   .nav-name { display: none; }
   .nav-links { flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
   .graph-map { height: 460px; }
-  .shot-thumbs { grid-auto-flow: row; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
+  .shot-thumbs { grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr)); }
   .contact h2 { font-size: calc((100vw - 2 * var(--gutter)) * 0.204); line-height: 1.05; }
-  .contact-stop { top: 8px; }
   .graph figcaption { min-height: 11em; }
   .hero h1 { font-size: 24cqi; line-height: 0.9; white-space: normal; }
 }
@@ -500,6 +513,4 @@ body:has(.lightbox[open]) { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .letter { translate: none; }
-  .weave { display: none; }
-  .hung-picture:not([data-woven]) { opacity: 1; }
 }

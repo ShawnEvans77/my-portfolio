@@ -6,7 +6,8 @@ export const THREADS = [
 ] as const;
 
 /** Screens this wide have room for the threads between the columns. Keep in step with portfolio.css. */
-export const WIDE = "(min-width: 1024px)";
+const WIDE = "(min-width: 1024px)";
+export const isWide = () => window.matchMedia(WIDE).matches;
 
 /** How far the course map's first and last courses sit from its edges. The threads leave from the last one. */
 export const MAP_PAD = 14;
@@ -14,7 +15,10 @@ export const MAP_PAD = 14;
 export type Point = { x: number; y: number };
 
 const SPARK = 110; // px of bright thread at the front of the light
-const READING_LINE = 0.62; // how far down the screen the light sits
+export const SPARK_PEAK = 0.7; // its brightest point, which sits on the edge of the lit part
+
+/** How far down the screen the light sits. It sits lower on short screens, so a jump from the nav still lights what it lands on. */
+const readingLine = () => Math.max(innerHeight * 0.62, Math.min(innerHeight * 0.75, 560));
 
 export const prefersStill = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -39,14 +43,35 @@ export function sweep(from: Point, to: Point, swing: number) {
 
 /** Crossings every few hundred px, so a long run keeps braiding. Leaves out `from` and includes `to`. */
 export function crossings(from: number, to: number, every = 380) {
+  if (to <= from) return [];
   const n = Math.max(1, Math.round((to - from) / every));
   return Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 1)) / n);
 }
 
+/* ── What the threads are tied to ── */
+
+/** Finds the last match for something the threads are tied to. While developing, it reports a tie that a renamed class or id has broken. */
+export function tiedTo(selector: string, root: ParentNode = document) {
+  const found = root.querySelectorAll<HTMLElement>(selector);
+  if (!found.length && import.meta.env.DEV) console.error(`Threads: nothing on the page matches "${selector}"`);
+  return found.length ? found[found.length - 1] : null;
+}
+
 /** The point beside a section's heading where the threads tie on, in px from the top left of the window. */
-export function besideHeading(section: Element): Point {
-  const word = section.querySelector("h2 .word")!.getBoundingClientRect();
-  return { x: word.right + 28, y: word.top + word.height * 0.56 };
+export function besideHeading(section: Element): Point | null {
+  const word = tiedTo("h2 .word", section)?.getBoundingClientRect();
+  return word ? { x: word.right + 28, y: word.top + word.height * 0.56 } : null;
+}
+
+/** The college's dot, in px from the top left of the fan of threads. On small screens the fan is only a narrow strip. */
+export const hubOf = (width: number, height: number): Point => (width < 60 ? { x: 8, y: 8 } : { x: 40, y: height / 2 });
+
+/** The line between a project's screenshots and its text, in px from the left of its article. The threads run down it. */
+export function railOf(article: HTMLElement) {
+  const main = article.querySelector<HTMLElement>(".project-main")!;
+  const shots = article.querySelector<HTMLElement>(".shots")!;
+  const half = parseFloat(getComputedStyle(main).columnGap) / 2;
+  return shots.offsetLeft < half ? shots.offsetLeft + shots.offsetWidth + half : shots.offsetLeft - half;
 }
 
 /* ── The light ── */
@@ -63,8 +88,7 @@ let observer: ResizeObserver | undefined;
 /** The light keeps to a line across the screen, which slides to the bottom as the page runs out. */
 function target() {
   const left = Math.max(0, document.documentElement.scrollHeight - innerHeight - scrollY);
-  const line = 1 - (1 - READING_LINE) * Math.min(1, left / innerHeight);
-  return scrollY + innerHeight * line;
+  return scrollY + innerHeight - (innerHeight - readingLine()) * Math.min(1, left / innerHeight);
 }
 
 const paintAll = () => followers.forEach(f => f.paint(light - f.top));
@@ -142,6 +166,6 @@ export function moveLight(svg: SVGSVGElement, top: number, y: number, end: numbe
   set(lit, "height", at === top ? 0 : at - top + 4);
   const front = Math.min(end + SPARK * 2, Math.max(top - SPARK, y));
   const spark = svg.querySelector("[data-spark]");
-  set(spark, "y1", front - SPARK * 0.7);
-  set(spark, "y2", front + SPARK * 0.3);
+  set(spark, "y1", front - SPARK * SPARK_PEAK);
+  set(spark, "y2", front + SPARK * (1 - SPARK_PEAK));
 }

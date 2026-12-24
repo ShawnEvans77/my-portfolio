@@ -1,15 +1,16 @@
-import { THREADS } from "../threads";
+import { SPARK_PEAK, THREADS } from "../threads";
 
 /** Three threads: a dim set, and a lit set shown down to wherever moveLight last put the light. */
 export function Threads({ id, paths }: { id: string; paths: readonly string[] }) {
   return (
     <>
       <defs>
-        <clipPath id={`${id}-lit`}><rect data-lit x="-3000" width="6000" height="0" /></clipPath>
+        {/* Wider than any screen, so it only ever cuts the lit set from top to bottom. */}
+        <clipPath id={`${id}-lit`}><rect data-lit x="-9999" width="19998" height="0" /></clipPath>
         {/* Soft at both ends, so the front of the light is never cut off square. */}
         <linearGradient id={`${id}-spark`} data-spark gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-200" y2="-100">
           <stop offset="0" stopColor="var(--spark)" stopOpacity="0" />
-          <stop offset="0.7" stopColor="var(--spark)" />
+          <stop offset={SPARK_PEAK} stopColor="var(--spark)" />
           <stop offset="1" stopColor="var(--spark)" stopOpacity="0" />
         </linearGradient>
       </defs>

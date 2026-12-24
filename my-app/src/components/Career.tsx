@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Experience } from "../data";
 import { letterPull } from "../letterPull";
-import { THREADS, WIDE, braid, crossings, followLight, moveLight } from "../threads";
+import { THREADS, braid, crossings, followLight, isWide, moveLight, railOf, sweep, tiedTo, type Point } from "../threads";
 import { Letters } from "./Letters";
 import { Stop, Threads } from "./Threads";
 
-type Shape = { width: number; start: number; stops: number[]; end: number };
+/** `from` is where the last project's threads end, or null where there is no room for them. */
+type Shape = { width: number; from: Point | null; stops: number[]; end: number };
 
 /** Text with its **marked** phrases brighter than the rest. */
 function Marked({ text }: { text: string }) {
@@ -16,7 +17,7 @@ function Marked({ text }: { text: string }) {
 export function Career({ jobs }: { jobs: readonly Experience[] }) {
   const listRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [shape, setShape] = useState<Shape>({ width: 0, start: 0, stops: [], end: 0 });
+  const [shape, setShape] = useState<Shape>({ width: 0, from: null, stops: [], end: 0 });
   const [reached, setReached] = useState(0);
   const [read, setRead] = useState(0);
 
@@ -29,20 +30,22 @@ export function Career({ jobs }: { jobs: readonly Experience[] }) {
     let lines: number[] = [];
 
     const measure = () => {
-      const wide = window.matchMedia(WIDE).matches;
+      const wide = isWide();
       // Each stop sits beside the first line of its job: the role, or the dates where those come first.
       stops = Array.from(list.querySelectorAll("article"), job => {
         const line = job.querySelector(wide ? "h3" : ".job-period")!;
         return job.offsetTop + parseFloat(getComputedStyle(line).lineHeight) / 2;
       });
-      lines = Array.from(list.querySelectorAll<HTMLElement>(".bullets li"), li => li.offsetTop + 14);
-      // The last project's rail is directly above this one, so the threads carry on from where the projects end.
-      const above = document.getElementById("projects");
-      start = above && wide
-        ? above.getBoundingClientRect().bottom - list.getBoundingClientRect().top
-        : stops[0] ?? 0;
+      lines = Array.from(list.querySelectorAll<HTMLElement>(".bullets li"), li => li.offsetTop + 14); // the middle of its first line
+      // The threads carry on from where the last project's end.
+      const last = wide ? tiedTo(".project") : null;
+      const from = last && {
+        x: last.getBoundingClientRect().left + railOf(last) - svg.getBoundingClientRect().left,
+        y: tiedTo("#projects")!.getBoundingClientRect().bottom - list.getBoundingClientRect().top,
+      };
+      start = from?.y ?? stops[0] ?? 0;
       end = wide ? list.offsetHeight : stops.at(-1) ?? 0;
-      setShape({ width: svg.clientWidth, start, stops, end });
+      setShape({ width: svg.clientWidth, from, stops, end });
     };
     const paint = (y: number) => {
       moveLight(svg, start, y, end);
@@ -52,16 +55,23 @@ export function Career({ jobs }: { jobs: readonly Experience[] }) {
     return followLight(list, measure, paint);
   }, []);
 
-  const { width, start, stops, end } = shape;
+  const { width, from, stops, end } = shape;
   const x = width / 2;
-  const lastStop = stops.at(-1) ?? 0;
-  const line = [...(start < (stops[0] ?? 0) ? [start] : []), ...stops, ...(end > lastStop ? crossings(lastStop, end) : [])];
+  const line = [...stops, ...crossings(stops.at(-1) ?? 0, end)];
+  const path = (swing: number) => {
+    if (!stops.length) return "";
+    if (!from) return `M${x} ${line[0]}${braid(x, line, swing * width * 0.24)}`;
+    // With an even number of projects the last rail is directly above this one. With an odd number the threads cross over to it.
+    return Math.abs(from.x - x) < 2
+      ? `M${x} ${from.y}${braid(x, [from.y, ...line], swing * width * 0.24)}`
+      : `M${from.x} ${from.y}${sweep(from, { x, y: line[0] }, swing)}${braid(x, line, swing * width * 0.24)}`;
+  };
   const before = jobs.map((_, i) => jobs.slice(0, i).reduce((sum, job) => sum + job.bullets.length, 0));
 
   return (
     <div ref={listRef} className="career">
       <svg ref={svgRef} className="career-threads" height={end + 1} aria-hidden="true">
-        <Threads id="career" paths={THREADS.map(t => (line.length ? `M${x} ${line[0]}${braid(x, line, t.swing * width * 0.24)}` : ""))} />
+        <Threads id="career" paths={THREADS.map(t => path(t.swing))} />
         {stops.map((y, i) => <Stop key={i} x={x} y={y} on={i < reached} />)}
       </svg>
 

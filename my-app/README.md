@@ -1,73 +1,47 @@
-# React + TypeScript + Vite
+# Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Shawn Evans's portfolio, one page built with React, TypeScript and Vite. The styles are plain CSS.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # checks types, then builds into dist
+npm run lint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Where things are
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| To change | Edit |
+| --- | --- |
+| Projects, jobs, courses, skills, links | `src/data.ts` |
+| Colors, spacing, fonts, motion | `src/styles/portfolio.css`. The colors are at the top, and the wide and narrow layouts are at the bottom. |
+| The course map | `src/components/CourseGraph.tsx` draws it, and `src/courseMap.ts` works out what is linked to what |
+| The courses on the map | Run `python scripts/build_course_graph.py <path to Future-Study>`, which writes `src/courseGraph.json` |
+| The threads down the page | `src/threads.ts` and the section each stretch belongs to |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Screenshots go in `public/projects`. The page shows them as they are, so save them as WebP at about 1,600px wide.
+
+## The threads
+
+Three threads run from the course map to the email address, and one light follows the reader down them.
+
+`followLight` in `threads.ts` runs the light. Each section gives it two functions: `measure` works out where the section's threads go whenever the layout changes, and `paint` gets the light's position on every frame it moves. `<Threads>` draws a stretch, `moveLight` lights it, and `<Stop>` is a dot that turns on.
+
+| Stretch | Drawn by |
+| --- | --- |
+| Course map to Brooklyn College, then to the projects heading | `Trunk.tsx` |
+| Fan of courses | `Education.tsx` |
+| Beside each project | `Projects.tsx` |
+| Beside the jobs | `Career.tsx` |
+| Across to the skills and down the right side | `Skills.tsx` |
+| Around to the email address | `Contact.tsx` |
+
+## Easy to break
+
+- Threads never cross text. Check this after changing a width, a title or a caption.
+- The threads and the two-column layout start at 1024px. That number is in `threads.ts` once and in `portfolio.css` twice.
+- Sections find each other by class and id. The dev server logs `Threads: nothing on the page matches ...` when a rename breaks that.
+- `measure` reads `offsetTop`, so adding `position: relative` to something between a project or the job list and its text moves the stops.
+- Anything with `data-reveal` stays hidden until it scrolls into view, and it has to be on the page from the start. If a section goes blank while you are editing, reload the page.
+- Anything that animates forever needs `data-pause` on its section and a `[data-away]` rule, so it stops when it is off screen.
+- With reduced motion on, everything has to show in its final state with nothing moving.
